@@ -58,10 +58,19 @@ return [
     | This configuration option determines if your data will only be synced
     | with your search indexes after every open database transaction has
     | been committed, thus preventing any discarded data from syncing.
+    | 
+    | When enabled, automatic Scout syncs triggered by Eloquent model events(create,update,delete..etc)
+    | defer queuing index jobs until the transaction containing the change
+    | commits (the outermost transaction when nested). A rollback discards the
+    | deferred sync. The index is updated when a queue worker processes the job.
+    |
+    | For example, task saves and deletes inside a transaction won't enqueue
+    | Scout index jobs until the outermost transaction commits. The index is
+    | updated when a queue worker processes the job.
     |
     */
 
-    'after_commit' => false,
+    'after_commit' => true,
 
     /*
     |--------------------------------------------------------------------------

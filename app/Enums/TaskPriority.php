@@ -11,6 +11,11 @@ enum TaskPriority: string
     case High = 'high';
     case Critical = 'critical';
 
+    /**
+     * Get the display label for the priority.
+     *
+     * @return string
+     */
     public function label(): string
     {
         return match ($this) {

@@ -22,14 +22,16 @@ export default {
             },
 
             fontSize: {
-                h1: ['2.5rem', {
-                    lineHeight: 1.2,
+                h1: ['32px', {
+                    lineHeight: '40px',
                     fontWeight: 700
                 }],
-                h2: ['2rem', {
+                h2: ['24px', {
+                    lineHeight: '32px',
                     fontWeight: 700
                 }],
-                h3: ['1.5rem', {
+                h3: ['20px', {
+                    lineHeight: '28px',
                     fontWeight: 600
                 }]
             },
@@ -59,7 +61,14 @@ export default {
                 green: {
                     DEFAULT: '#E2FEE9',
                     darker: '#118E3F'
-                }
+                },
+                canvas: 'var(--color-canvas)',
+                surface: 'var(--color-surface)',
+                'surface-raised': 'var(--color-surface-raised)',
+                line: 'var(--color-line)',
+                content: 'var(--color-content)',
+                'content-muted': 'var(--color-content-muted)',
+                heading: 'var(--color-heading)'
             },
 
             // override text-{color}
@@ -68,7 +77,6 @@ export default {
             },
 
             height: {
-                17.5: '70px',
                 75: '300px'
             },
 
@@ -77,15 +85,26 @@ export default {
             },
 
             maxHeight: {
-                125: '500px'
+                125: '500px',
+                modal: 'calc(100dvh - 2rem)',
+                'modal-desktop': '90vh',
+                comments: '40vh'
+            },
+
+            minWidth: {
+                64: '256px'
             },
 
             gridTemplateRows: {
-                'body-grid-row-mobile': '70px 1fr'
-            }
+                'layout': 'auto minmax(0,1fr)'
+            },
+
+            gridTemplateColumns: {
+                'layout-desktop': '250px minmax(0,1fr)'
+            },
         },
     },
-    // darkMode: 'selector',
+    darkMode: 'class',
     plugins: [
         require('@tailwindcss/forms')
     ],

@@ -18,12 +18,15 @@ use Throwable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory;
-
     use Notifiable;
     use Searchable;
 
+    /**
+     * Get the fields included in the user's search document.
+     *
+     * @return array<string, int|string>
+     */
     public function toSearchableArray(): array
     {
         return [
@@ -32,6 +35,11 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * Get the search index name for users.
+     *
+     * @return string
+     */
     public function searchableAs(): string
     {
         return 'users_index';
@@ -61,6 +69,11 @@ class User extends Authenticatable
     //     $this->attributes['password'] = bcrypt($password);
     // }
 
+    /**
+     * Get the user's full name.
+     *
+     * @return string
+     */
     public function getFullName(): string
     {
         return $this->first_name.' '.$this->last_name;
@@ -97,6 +110,8 @@ class User extends Authenticatable
 
         try {
             $userImage = Storage::disk('s3')->temporaryUrl($imagePath, now()->addMinutes(5));
+            // For local development only. On production, we use real AWS S3 service, so there will no be using of host.docker.internal as AWS_ENDPOINT
+            $userImage = str_replace('host.docker.internal', 'localhost', $userImage);
 
             try {
                 Cache::put($cacheKey, $userImage, now()->addMinutes(4)->addSeconds(40));
@@ -146,23 +161,31 @@ class User extends Authenticatable
     // }
 
     /**
-     * Get all projects you own.
+     * Get tasks assigned to this user.
      */
-    public function myProjects(): HasMany
+    public function assignedTasks(): HasMany
     {
-        return $this->hasMany(Project::class, 'created_by');
+        return $this->hasMany(Task::class, 'assigned_to');
     }
 
     /**
-     * Get all projects that you are member of.
+     * Get the projects associated with the user through the project team.
+     *
+     * @return BelongsToMany
      */
-    public function projectsAsMember(): BelongsToMany
+    public function projects(): BelongsToMany
     {
         return $this->belongsToMany(Project::class, 'project_team');
     }
 
+    /**
+     * Get the conversations the user participates in.
+     *
+     * @return BelongsToMany
+     */
     public function conversations(): BelongsToMany
     {
-        return $this->belongsToMany(Conversation::class, 'conversation_participants');
+        return $this->belongsToMany(Conversation::class, 'conversation_participants')
+            ->withPivot('role', 'joined_at', 'last_read_at');
     }
 }

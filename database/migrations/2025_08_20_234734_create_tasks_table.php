@@ -15,10 +15,10 @@ return new class extends Migration
             $table->increments('id');
             $table->string('title');
             $table->text('description');
-            $table->unsignedInteger('status_id')->nullable();
-            $table->unsignedInteger('created_by');
-            $table->unsignedInteger('sprint_id');
-            $table->unsignedInteger('assigned_to')->nullable();
+            $table->unsignedInteger('status_id')->nullable()->index();
+            $table->unsignedInteger('created_by')->index();
+            $table->unsignedInteger('sprint_id')->index();
+            $table->unsignedInteger('assigned_to')->nullable()->index();
             $table->unsignedInteger('time_remaining')->default(0);
             $table->unsignedInteger('time_spent')->default(0);
             $table->timestamps();

@@ -1,26 +1,32 @@
-<div x-data="{ collapsed: false, visible: true, typingUser: null }"
+<div x-data="{ collapsed: false, visible: true, typingUser: null, typingTimeout: null, fullscreenImage: null, isPickerShown: false }"
     x-show="visible"
+    x-on:emoji-click="$wire.message += $event.detail.unicode; $wire.startedTyping()"
     x-on:show-conversation-{{ $conversationId }}.window="visible = true"
     x-on:typing-indicator.window="
         if ($event.detail.typing) {
-            console.log($event.detail.typing);
             typingUser = $event.detail.user;
-            if (typingTimeout) clearTimeout(typingTimeout);
-            typingTimeout = setTimeout(() => { typingUser = null; typingTimeout = null; }, 3000);
+
+            if (typingTimeout) {
+                clearTimeout(typingTimeout);
+            }
+
+            typingTimeout = setTimeout(() => { typingUser = null;}, 3000);
         } else {
-            if (typingUser && typingUser.id === $event.detail.user_id) typingUser = null;
-            if (typingTimeout) { clearTimeout(typingTimeout); typingTimeout = null; }
+            typingUser = null;
+            clearTimeout(typingTimeout);
         }
     "
-    class="w-80 rounded-lg overflow-hidden flex flex-col-reverse"
-    :class="collapsed ? '' : 'border border-grey-200 shadow-lg'"
+    class="w-80 rounded-lg flex flex-col-reverse bg-surface"
+    :class="collapsed ? '' : 'border border-line shadow-lg'"
 >
     <div class="header p-3 bg-primary text-white flex items-center justify-between order-last">
-        <p @click="collapsed = !collapsed" class="font-medium truncate cursor-pointer flex-1">{{$receiver}}</p>
+        <div class="flex flex-col flex-1 truncate cursor-pointer" @click="collapsed = !collapsed">
+            <p class="font-medium">{{$receiver}}</p>
+        </div>
         <div class="flex items-center gap-x-1">
             <button @click="collapsed = !collapsed" class="p-1 hover:bg-blue-600 rounded transition-colors">
                 <span class="transition-transform duration-200 block" :class="{ 'rotate-180': !collapsed }">
-                    <x-heroicon-o-chevron-up class="w-5 h-5" />
+                    <x-heroicon-o-chevron-up class="chevron-icon h-5 w-5" />
                 </span>
             </button>
             <button @click="visible = false" class="p-1 hover:bg-blue-600 rounded transition-colors">
@@ -28,113 +34,183 @@
             </button>
         </div>
     </div>
-    <div x-show="!collapsed" class="bg-white">
-        <div x-show="typingUser" x-cloak class="px-4 py-2 bg-grey-50 border-b border-grey-100">
-            <p class="text-xs text-gray-500 italic" x-text="typingUser ? typingUser.first_name + ' {{ __('is typing...') }}' : ''"></p>
+    <div x-show="!collapsed" class="bg-surface">
+        <div x-show="typingUser" x-cloak class="px-4 py-2 bg-surface-raised border-b border-line">
+            <p class="text-xs text-content-muted italic" x-text="typingUser ? typingUser.first_name + ' {{ __('is typing...') }}' : ''"></p>
         </div>
-        <div id="messages-{{ $conversationId }}" class="messages bg-grey-50 h-75 p-4 overflow-y-auto flex flex-col gap-y-3">
-           @foreach ($messages as $message)
+        <div id="messages-{{ $conversationId }}" 
+             x-init="$el.scrollTop = $el.scrollHeight"
+             class="messages bg-surface-raised h-75 p-4 overflow-y-auto flex flex-col gap-y-3"
+        >
+           @if(count($this->messages) >= $messagesCount)
+               <div class="flex justify-center pb-2">
+                   <button wire:click="loadMoreMessages" class="text-xs text-primary hover:underline">{{ __('Load older messages') }}</button>
+               </div>
+           @endif
+           @foreach ($this->messages as $message)
+                @php 
+                $isAuthUserMessage =  $message['sender_id'] === Auth::id(); 
+                @endphp
                <div wire:key="{{ $message['id'] }}" 
-                    class="flex items-start gap-x-3 {{ $message['user']['id'] === Auth::id() ? 'flex-row-reverse' : '' }}">
-                   <img class="rounded-full w-10 h-10 flex-shrink-0 border-2 border-white shadow-sm" src="{{ $message['user']['image'] }}">
-                   <div class="flex flex-col {{ $message['user']['id'] === Auth::id() ? 'items-end' : 'items-start' }} max-w-[75%]">
-                       <p class="text-xs text-gray-500 mb-1 px-1">
-                           {{ $message['user']['id'] === Auth::id() ? __('You') : $message['user']['first_name'] }}
+                    class="flex items-start gap-x-3 {{ $isAuthUserMessage ? 'flex-row-reverse' : '' }}">
+                   <img class="rounded-full w-10 h-10 flex-shrink-0 border-2 border-line shadow-sm" src="{{ $message['user']['image'] }}">
+                   <div class="flex flex-col {{ $isAuthUserMessage ? 'items-end' : 'items-start' }} max-w-[75%]">
+                       <p class="text-xs text-content-muted mb-1 px-1">
+                           {{ $isAuthUserMessage ? __('You') : $message['user']['first_name'] }}
                        </p>
                        <div class="flex flex-col gap-2">
-                           @if(!empty($message['attachments']))
-                               <div class="flex flex-wrap gap-1.5 {{ $message['user']['id'] === Auth::id() ? 'justify-end' : 'justify-start' }}">
-                                   @foreach($message['attachments'] as $attachment)
-                                       <img src="{{ $attachment['path'] }}" 
-                                            alt="attachment" 
-                                            loading="lazy"
-                                            class="w-20 h-20 object-cover rounded-lg border border-grey-200 shadow-sm cursor-pointer hover:opacity-90 transition-opacity">
-                                   @endforeach
-                               </div>
-                           @endif
-                           @if($message['content'])
-                               <p class="p-3 rounded-lg {{ $message['user']['id'] === Auth::id() ? 'bg-primary-lighter text-gray-900' : 'bg-white text-gray-900 border border-grey-200' }} shadow-sm">
+                            @if($message['content'])
+                               <p class="p-3 rounded-lg {{ $isAuthUserMessage ? 'bg-primary-lighter text-content' : 'bg-surface text-content border border-line' }} shadow-sm">
                                    {{ $message['content'] }}
-                               </p>
+                                </p>
+                           @endif
+                           @if(!empty($message['attachments']))
+                               <div class="flex flex-wrap gap-1.5 {{ $isAuthUserMessage ? 'justify-end' : 'justify-start' }}">
+                                   @foreach($message['attachments'] as $attachment)
+                                       @if(isset($attachment['type']) && $attachment['type'] === 'image')
+                                           <img src="{{ $attachment['path'] }}" 
+                                                alt="attachment" 
+                                                loading="lazy"
+                                                @click="fullscreenImage = '{{ $attachment['path'] }}'"
+                                                class="cursor-pointer w-20 h-20 object-cover rounded-lg border border-line shadow-sm"
+                                            >
+                                       @else
+                                           <a href="{{ $attachment['path'] }}" target="_blank" download="{{ $attachment['original_name'] ?? 'document' }}" class="flex items-center gap-2 p-2 bg-surface border border-line rounded-lg shadow-sm hover:bg-surface-raised transition-colors">
+                                                <x-heroicon-o-document class="w-6 h-6 text-content-muted" />
+                                                <div class="flex flex-col">
+                                                    <span class="text-xs font-medium text-content truncate max-w-[120px]">{{ $attachment['original_name'] ?? 'Document' }}</span>
+                                                    <span class="text-[10px] text-content-muted">{{ $attachment['size'] ? round($attachment['size'] / 1024) . ' KB' : '' }}</span>
+                                                </div>
+                                           </a>
+                                       @endif
+                                   @endforeach
+                                    <img :src="fullscreenImage"
+                                        x-show="fullscreenImage"
+                                        x-cloak 
+                                        alt="attachment" 
+                                        loading="lazy"
+                                        class="fixed inset-0 w-full h-full object-contain z-20 rounded-none border-0 p-4 pointer-events-none"
+                                     >
+                                    <div x-show="fullscreenImage"
+                                        x-cloak
+                                        @click="fullscreenImage = null"
+                                        class="fixed inset-0 bg-black bg-opacity-40 z-10">
+                                    </div>
+                               </div>
                            @endif
                        </div>
                    </div>
                </div>
            @endforeach
         </div>
-        <div class="border-t border-grey-200 p-2 bg-white" 
+        <div class="border-t border-line p-2 bg-surface" 
              x-data="{
                 uploading: false, 
                 progress: 0,
-                removedIndices: [],
-                isTyping: false,
-                removeAttachment(index) {
-                    this.removedIndices.push(index);
+                selectedFiles: [],
+                handleFileSelection(event) {
+                    const files = Array.from(event.target.files);
+                    files.forEach(file => {
+                        this.selectedFiles.push(file);
+                        const previewUrl = file.type.startsWith('image/') ? URL.createObjectURL(file) : null;
+                        
+                        $wire.attachments.push({
+                            name: file.name,
+                            size: file.size,
+                            type: file.type,
+                            previewUrl: previewUrl
+                        });
+                    });
                 },
-                isRemoved(index) {
-                    return this.removedIndices.includes(index);
+                removeAttachment(index) {
+                    $wire.attachments = $wire.attachments.filter((_,attachmentIndex) => attachmentIndex !== index );
                 },
                 async sendMessageAndScroll() {
-                    $wire.stoppedTyping();
-                    await $wire.sendMessage(this.removedIndices);
-                    this.removedIndices = [];
-                },
-                startedTyping() {
-                    if (!this.isTyping) {
-                        this.isTyping = true;
-                        $wire.startedTyping();
-                    }
-                },
-                stoppedTyping() {
-                    if (this.isTyping) {
-                        this.isTyping = false;
-                        $wire.stoppedTyping();
+                    try {
+                        if (this.selectedFiles.length) {
+                            this.uploading = true;
+                            this.progress = 0;
+                            const presignedData = await $wire.getPresignedUrls();
+                            const totalFiles = Object.keys(presignedData).length;
+                            let uploadedCount = 0;
+    
+                            const uploadPromises = Object.entries(presignedData).map(async ([index, data]) => {
+                                const file = this.selectedFiles[index];
+                                
+                                const response = await fetch(data.url, {
+                                    method: 'PUT',
+                                    body: file,
+                                    headers: {
+                                        'Content-Type': file.type
+                                    }
+                                });
+    
+                                if (!response.ok) {
+                                    throw new Error(`Failed to upload ${file.name}`);
+                                }
+    
+                                uploadedCount++;
+                                this.progress = (uploadedCount / totalFiles) * 100;
+                            });
+
+                            await Promise.all(uploadPromises);
+                        }
+
+                        await $wire.stoppedTyping();
+                        await $wire.sendMessage();
+                        
+                        this.selectedFiles = [];
+                        const container = document.getElementById('messages-{{ $conversationId }}');
+
+                        if (container) {
+                            container.scrollTop = container.scrollHeight;
+                        }
+                    } catch (error) {
+                        console.error('Upload failed:', error);
+                        alert('Failed to upload some attachments. Please try again.');
+                    } finally {
+                        this.uploading = false;
+                        this.progress = 0;
                     }
                 }
              }"
-             x-on:livewire-upload-start="uploading=true"
-             x-on:livewire-upload-finish="uploading=false"
-             x-on:livewire-upload-cancel="uploading=false"
-             x-on:livewire-upload-error="uploading=false"
-             x-on:livewire-upload-progress="progress = $event.detail.progress"
         >
-            @if(count($attachments))
+            <template x-if="$wire.attachments.length > 0">
                 <div class="flex items-center gap-2 flex-wrap px-2 py-2">
-                    @foreach($attachments as $index => $attachment)
-                        <div x-show="!isRemoved({{ $index }})" 
-                             wire:key="{{ $attachment->getFilename() }}"
-                             class="relative group"
-                        >
-                            <img src="{{ $attachment->temporaryUrl() }}" 
-                                 alt="attachment" 
-                                 class="w-16 h-16 object-cover rounded-lg border border-grey-200">
+                    <template x-for="(attachment, index) in $wire.attachments" :key="index">
+                        <div class="relative group">
+                            <template x-if="attachment.type.startsWith('image/')">
+                                <img :src="attachment.previewUrl" 
+                                     alt="attachment" 
+                                     class="w-16 h-16 object-cover rounded-lg border border-line">
+                            </template>
+                            <template x-if="!attachment.type.startsWith('image/')">
+                                <div class="w-16 h-16 flex items-center justify-center bg-surface-raised rounded-lg border border-line">
+                                    <x-heroicon-o-document class="w-8 h-8 text-content-muted" />
+                                </div>
+                            </template>
                             <button type="button"
-                                    @click="removeAttachment({{ $index }})"
+                                    @click="removeAttachment(index)"
                                     class="absolute -top-1.5 -right-1.5 p-0.5 bg-red-500 text-white rounded-full 
                                            opacity-0 group-hover:opacity-100 transition-opacity shadow-sm hover:bg-red-600">
                                 <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
                             </button>
                         </div>
-                    @endforeach
+                    </template>
                 </div>
-            @endif
+            </template>
             <div x-show="uploading" x-cloak class="px-2 py-2">
                 <div class="flex items-center gap-x-2">
-                    <div class="flex-1 h-2 bg-grey-200 rounded-full overflow-hidden">
+                    <div class="flex-1 h-2 bg-line rounded-full overflow-hidden">
                         <div class="h-full bg-primary rounded-full transition-all duration-300 ease-out" :style="`width: ${progress}%`"></div>
                     </div>
-                    <span class="text-xs text-gray-500 font-medium w-9" x-text="`${Math.round(progress)}%`"></span>
-                    <button type="button" 
-                            @click="$wire.cancelUpload('attachment')" 
-                            class="p-1 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors">
-                        <x-heroicon-o-x-mark class="w-4 h-4" />
-                    </button>
+                    <span class="text-xs text-content-muted font-medium w-9" x-text="`${Math.round(progress)}%`"></span>
                 </div>
             </div>
-           <textarea @keydown.enter.prevent="sendMessageAndScroll()" 
-                 @input="startedTyping()"
-                 @input.debounce.2000ms="stoppedTyping()"
-                 class="form-input resize-none border-0 focus:ring-0 p-0 px-2"
+           <textarea @keydown.enter="!$event.shiftKey && ($event.preventDefault(), sendMessageAndScroll())"
+                 @input.throttle.2000ms="$wire.startedTyping()"
+                 @input.debounce.1000ms="$wire.stoppedTyping()"
+                 class="form-textarea resize-none border-0 focus:ring-0 p-0 px-2"
                  name="message"
                  id="message-{{ $conversationId }}"
                  rows="2"
@@ -142,18 +218,23 @@
                  wire:model="message"></textarea>
            <div class="flex items-center justify-between pt-2">
                <div class="flex items-center gap-x-1">
-                   <label class="p-1.5 text-gray-500 hover:text-primary hover:bg-primary-lighter rounded-lg cursor-pointer transition-colors">
+                   <label class="p-1.5 text-content-muted hover:text-primary hover:bg-primary-lighter rounded-lg cursor-pointer transition-colors">
                        <x-heroicon-o-paper-clip class="w-5 h-5" />
-                       <input type="file" wire:model="attachments" class="hidden" multiple />
+                       <input type="file" @change="handleFileSelection" class="hidden" multiple />
                    </label>
-                   <button type="button" class="p-1.5 text-gray-500 hover:text-primary hover:bg-primary-lighter rounded-lg transition-colors">
-                       <x-heroicon-o-face-smile class="w-5 h-5" />
-                   </button>
+                    <div class="relative">
+                        <button @click="isPickerShown = !isPickerShown" type="button" class="p-1.5 text-content-muted hover:text-primary hover:bg-primary-lighter rounded-lg transition-colors">
+                            <x-heroicon-o-face-smile class="w-5 h-5" />
+                        </button>
+                        <div @click.outside="isPickerShown = false" x-show="isPickerShown" x-cloak class="absolute bottom-full left-0 mb-2 z-50"">
+                            <emoji-picker></emoji-picker>
+                        </div>
+                    </div>
                </div>
-               <button @click="sendMessageAndScroll()" 
-                       class="btn-icon btn-primary"
-                       :disabled="!$wire.message && !$wire.attachments.length"
-                >
+                    <button @click="sendMessageAndScroll()" 
+                            class="btn-icon btn-primary"
+                            :disabled="uploading || (!$wire.message && !$wire.attachments.length)"
+                    >
                    <x-heroicon-o-paper-airplane class="w-5 h-5" />
                </button>
            </div>
@@ -161,22 +242,33 @@
     </div>
     @script
     <script>
-        const conversationId = {{ $conversationId }};
         const currentUserId = {{ Auth::id() }};
 
-        window.Echo.channel('conversation-' + conversationId)
+        window.Echo.private('conversation-' + {{ $conversationId }})
             .listen('MessageSent', ({message}) => {
                 if (message['sender_id'] === currentUserId) {
                     return;
                 }
-                $wire.updateMessagesInRealTime(message);
+
+                $wire.$refresh().then(() => {
+                    const container = document.getElementById('messages-{{ $conversationId }}');
+
+                    if (container) {
+                        container.scrollTop = container.scrollHeight;
+                    }
+                });
             })
             .listen('UserTyping', (payload) => {
-                if (payload.user_id === currentUserId) return;
+                if (payload.user.id === currentUserId) {
+                    return;
+                }
+
                 window.dispatchEvent(new CustomEvent('typing-indicator', {
-                    detail: { user_id: payload.user_id, typing: payload.typing, user: payload.user }
+                    detail: { typing: payload.typing, user: payload.user }
                 }));
             });
+
+        window.loadEmojiPicker().catch(err => console.error(err));
     </script>
     @endscript
 </div>

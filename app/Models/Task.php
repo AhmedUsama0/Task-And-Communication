@@ -1,13 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use App\Enums\TaskPriority;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
+use Illuminate\Support\Collection as BaseCollection;
 use Laravel\Scout\Searchable;
 
 class Task extends Model
@@ -15,12 +19,23 @@ class Task extends Model
     use HasFactory;
     use Searchable;
 
+    /**
+     * @var array<int, string>
+     */
     protected $fillable = [
         'title',
         'description',
         'completed',
+        'priority',
+        'status_id',
+        'assigned_to',
+        'sprint_id',
+        'created_by',
     ];
 
+    /**
+     * @var array<string, string>
+     */
     protected $casts = [
         'priority' => TaskPriority::class,
     ];
@@ -34,19 +49,41 @@ class Task extends Model
         return [
             'id' => $this->id,
             'title' => $this->title,
-            'project' => $this->project->title,
-            'assigned_to' => $this->assignedTo->getFullName(),
+            'project' => $this->project?->title,
+            'assigned_to' => $this->assignedTo?->getFullName() ?? '',
+            'created_by' => $this->createdBy?->getFullName()
         ];
     }
 
     /**
-     * Eager loading the realtionship to avoid N+1 query.
-     *
-     * @return this
+     * Customize Scout's bulk query before it fetches model chunks (for example, during scout:import).
+     * Select only the Task columns needed to build search documents and load their relationships.
      */
     public function makeAllSearchableUsing(Builder $query)
     {
-        return $query->select('id', 'title')->with(['project:title', 'assignedTo:first_name,last_name']);
+        return $query
+            ->select('id', 'title', 'sprint_id', 'assigned_to', 'created_by');
+    }
+
+    /**
+     * Scout calls this after fetching models and before sending them to the search engine.
+     * Eager-load the document's relationships for the whole collection to avoid one lazy query per Task.
+     * For individual indexing, the collection contains one Task.
+     *
+     * @param BaseCollection<int, Task> $models
+     * @return BaseCollection<int, Task>
+     */
+    public function makeSearchableUsing(BaseCollection $models): BaseCollection
+    {
+        if ($models instanceof EloquentCollection) {
+            $models->load([
+                'project:projects.id,projects.title',
+                'assignedTo:id,first_name,last_name',
+                'createdBy:id,first_name,last_name',
+            ]);
+        }
+
+        return $models;
     }
 
     /**

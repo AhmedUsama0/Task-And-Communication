@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('project_team', function (Blueprint $table): void {
             $table->unsignedInteger('project_id');
-            $table->unsignedInteger('user_id');
+            // The project_id gets its index from the composite index following the left-prefix rule
+            $table->unsignedInteger('user_id')->index();
             $table->primary(['project_id', 'user_id']);
             $table->foreign('project_id')->references('id')->on('projects')->cascadeOnUpdate()->cascadeOnDelete();
             $table->foreign('user_id')->references('id')->on('users')->cascadeOnUpdate()->cascadeOnDelete();

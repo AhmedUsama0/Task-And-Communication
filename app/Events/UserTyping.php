@@ -3,7 +3,7 @@
 namespace App\Events;
 
 use App\Models\User;
-use Illuminate\Broadcasting\Channel;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
@@ -21,18 +21,16 @@ class UserTyping implements ShouldBroadcast
     public function __construct(
         public int $conversationId,
         public int $userId,
-        public bool $typing,
+        public bool $typing
     ) {}
 
     /**
      * Get the channels the event should broadcast on.
-     *
-     * @return array<int, \Illuminate\Broadcasting\Channel>
      */
     public function broadcastOn(): array
     {
         return [
-            new Channel('conversation-'.$this->conversationId),
+            new PrivateChannel('conversation-'.$this->conversationId),
         ];
     }
 
@@ -44,12 +42,10 @@ class UserTyping implements ShouldBroadcast
         $user = User::find($this->userId);
 
         return [
-            'user_id' => $this->userId,
             'typing' => $this->typing,
             'user' => $user ? [
                 'id' => $user->id,
-                'first_name' => $user->first_name,
-                'image' => $user->image,
+                'first_name' => $user->first_name
             ] : null,
         ];
     }

@@ -1,40 +1,42 @@
-<div x-data="initModal({{$taskId}})" x-show="isModalShown"
-    class="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
-    <div class="relative p-4 w-full max-w-md max-h-full">
-        <div class="relative bg-white rounded-lg shadow-sm dark:bg-gray-700">
-            <div class="p-4 md:p-5 text-center">
-                <x-heroicon-o-check-circle />
-                <h3 class="mb-5 text-lg font-normal text-gray-500 dark:text-gray-400">Are you sure you want to delete
-                    this product?</h3>
-                <button type="button" @click="$dispatch('delete-task-{{$taskId}}')"
-                    class="text-white bg-red-600 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 dark:focus:ring-red-800 font-medium rounded-lg text-sm inline-flex items-center px-5 py-2.5 text-center">
-                    Yes, I'm sure
-                    {{$taskId}}
-                </button>
-                <button @click="closeModal()"
-                    class="py-2.5 px-5 ms-3 text-sm font-medium text-gray-900 focus:outline-none bg-white rounded-lg border border-gray-200 hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700">No,
-                    cancel</button>
-            </div>
+@props(['name'])
+
+<div x-data="{ isModalOpened: false }" 
+     @open-modal.window="
+        let detail = $event.detail;
+        let modalName = typeof detail === 'object' ? detail.name : detail;
+        if (modalName === '{{ $name }}') isModalOpened = true;
+     "
+     @close-modal.window="
+        let detail = $event.detail;
+        let modalName = typeof detail === 'object' ? (detail.name || detail) : detail;
+        if (modalName === '{{ $name }}') isModalOpened = false;
+     "
+     x-cloak
+>
+    <div x-show="isModalOpened" class="fixed inset-0 z-20 flex h-full w-full items-center justify-center p-4">
+        <!-- Backdrop -->
+        <div x-show="isModalOpened"
+             x-transition:enter="ease-out duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-50"
+             x-transition:leave="ease-in duration-200"
+             x-transition:leave-start="opacity-50"
+             x-transition:leave-end="opacity-0"
+             class="absolute inset-0 bg-black opacity-50"
+             @click="isModalOpened = false; $dispatch('close-modal', '{{ $name }}')"
+        ></div>
+
+        <!-- Modal Panel -->
+        <div x-show="isModalOpened"
+             x-transition:enter="ease-out duration-300"
+             x-transition:enter-start="opacity-0 translate-y-4 sm:scale-90"
+             x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+             x-transition:leave="ease-in duration-200"
+             x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+             x-transition:leave-end="opacity-0 translate-y-4 sm:scale-90"
+             class="relative z-20 max-h-modal w-full max-w-3xl overflow-y-auto rounded-lg border border-line bg-surface p-4 text-content shadow-2xl sm:max-h-modal-desktop sm:p-6"
+        >
+            {{ $slot }}
         </div>
     </div>
 </div>
-
-<script>
-    function initModal(taskId) {
-        return {
-            isModalShown: false,
-
-            init() {
-                window.addEventListener(`modal-state-${taskId}`, (event) => {
-                    this.isModalShown = event.detail.modal_state_opened;
-                });
-
-                // console.log("delete-task-"{{ $taskId }});
-            },
-
-            closeModal() {
-                this.isModalShown = false;
-            }
-        }
-    }
-</script>

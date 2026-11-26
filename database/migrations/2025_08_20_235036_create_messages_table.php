@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('messages', function (Blueprint $table): void {
             $table->increments('id');
             $table->text('content')->nullable();
-            $table->unsignedInteger('sender_id');
-            $table->unsignedInteger('conversation_id');
+            $table->unsignedInteger('sender_id')->index();
+            $table->unsignedInteger('conversation_id')->index();
             $table->timestamps();
             $table->foreign('sender_id')->references('id')->on('users')->cascadeOnUpdate()->cascadeOnDelete();
             $table->foreign('conversation_id')->references('id')->on('conversations')->cascadeOnUpdate()->cascadeOnDelete();

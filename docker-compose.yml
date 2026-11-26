@@ -105,6 +105,28 @@ services:
             - '${FORWARD_MAILPIT_DASHBOARD_PORT:-8025}:8025'
         networks:
             - sail
+            # See if I should add the networks
+    localstack:
+        image: localstack/localstack:latest
+        ports: 
+            - "4566:4566"
+        environment:
+            # Choose s3 only for now to work in the localstack
+            - SERVICES=s3
+            - AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION}
+            - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN}
+            - PERSISTENCE=1
+        volumes: 
+            #  Map any files saved in the s3 to my local machine
+            - "./localstack:/var/lib/localstack"
+            # Allow localstack to communiacte with the docker daemon in my local machine by mapping the unix socket in the container to my local machine
+            - "/var/run/docker.sock:/var/run/docker.sock"
+    cloudflared:
+        image: cloudflare/cloudflared:latest
+        container_name: cloudflared_tunnel
+        command: tunnel --url http://laravel.test:80
+        networks:
+            - sail
 networks:
     sail:
         driver: bridge

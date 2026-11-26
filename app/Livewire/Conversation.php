@@ -4,187 +4,231 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
+use App\Events\MessageNotification;
 use App\Events\MessageSent;
 use App\Events\UserTyping;
-use App\Jobs\ProcessImageUpload;
 use App\Models\Attachment;
+use App\Models\Conversation as ConversationModel;
 use App\Models\Message;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
+use Illuminate\View\View;
 use Livewire\Component;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
-use Livewire\WithFileUploads;
 
 class Conversation extends Component
 {
-    use WithFileUploads;
-
-    public string $message;
+    /**
+     * @var string
+     */
+    public string $message = '';
 
     /**
-     * @var array<TemporaryUploadedFile>
+     * @var array<array{name: string, size: int, type: string, lastModified: int}>
      */
     public array $attachments = [];
 
+    /**
+     * @var array<int, array{path: string, url: string}>
+     */
+    public array $presignedUrls = [];
+
+    /**
+     * @var int
+     */
+    public int $messagesCount = 50;
+
+    /**
+     * @var int
+     */
     #[Locked]
     public int $conversationId;
 
+    /**
+     * @var string
+     */
     #[Locked]
     public string $receiver;
 
-    public array $messages = [];
-
     /**
-     * Conversation constructor.
+     * Authorize access to the current conversation and return it.
+     *
+     * @return ConversationModel
      */
-    public function mount(): void
+    private function authorizeConversationAccess(): ConversationModel
     {
-        $this->loadMessages();
+        $conversation = ConversationModel::findOrFail($this->conversationId);
+
+        $this->authorize('view', $conversation);
+
+        return $conversation;
     }
 
     /**
-     * load messages for a conversation.
+     * Retrieve the latest messages for the current conversation.
+     *
+     * @return array<int, array<string, mixed>>
      */
-    protected function loadMessages(): void
+    #[Computed]
+    public function messages(): array
     {
-        // $this->conversation = ConversationModel::select('id')
-        //     ->where('id', $this->conversationId)
-        //     ->with([
-        //         'messages:id,content,sender_id,conversation_id,created_at',
-        //         'messages.user:id,first_name,image'
-        //     ])->get()->toArray();
+        $this->authorizeConversationAccess();
 
-        $this->messages = Message::select('id', 'content', 'sender_id', 'created_at')
+        return Message::select('id', 'content', 'sender_id', 'created_at')
             ->where('conversation_id', $this->conversationId)
-            ->with(['user:id,first_name,image', 'attachments:id,message_id,path'])
+            ->with(['user:id,first_name,image', 'attachments:id,message_id,path,original_name,mime_type,size,type'])
+            ->latest()
+            ->limit($this->messagesCount)
             ->get()
+            ->reverse()
+            ->values()
             ->toArray();
     }
 
     /**
-     * Send a message to the conversation.
+     * Increase the number of messages loaded for the conversation.
      *
-     * @param  array  $removedFilenames  Filenames of attachments removed on the frontend
+     * @return void
      */
-    public function sendMessage(array $removedIndices = []): void
+    public function loadMoreMessages(): void
     {
-        // $this->validate([
-        //     'message' => 'required_without:attachments',
-        //     'attachments' => 'required_without:message',
-        // ]);
+        $this->messagesCount += 50;
+    }
+
+    /**
+     * Send a message and any attached files to the current conversation.
+     *
+     * @return void
+     */
+    public function sendMessage(): void
+    {
+        $conversation = $this->authorizeConversationAccess()->load('users:id,first_name');
+
+        $this->validate([
+            'message' => 'required_without:attachments',
+            'attachments' => 'required_without:message|array|max:10',
+            'attachments.*.name' => 'required|string',
+            'attachments.*.size' => 'required|integer|max:80240000',
+            'attachments.*.type' => 'required|string',
+        ]);
 
         $message = Message::create([
             'content' => trim($this->message),
             'sender_id' => Auth::id(),
             'conversation_id' => $this->conversationId,
-        ])->load('user');
+        ]);
 
-        $savedAttachments = $this->handleAttachments($message->id, $removedIndices);
+        $this->handleAttachments($message->id);
 
-        // Push it instantly to display it directly to the sender
-        $this->messages[] = [
-            'id' => $message->id,
-            'content' => $message->content,
-            'sender_id' => $message->sender_id,
-            'created_at' => $message->created_at?->toISOString(),
-            'user' => [
-                'id' => $message->user->id,
-                'first_name' => $message->user->first_name,
-                'image' => $message->user->image,
-            ],
-            'attachments' => $savedAttachments,
-        ];
+        $this->reset(['message', 'attachments', 'presignedUrls']);
 
-        $this->reset(['message', 'attachments']);
         MessageSent::dispatch($this->conversationId, $message);
+
+        if ($conversation->isDirect()) {
+            $recipient = $conversation->users->first(fn ($user) => $user->id !== Auth::id());
+
+            if (!$recipient) {
+                return;
+            }
+
+            MessageNotification::dispatch(
+                $this->conversationId,
+                $recipient->id,
+                Auth::id(),
+                Auth::user()->getFullName()
+            );
+        }
     }
 
     /**
      * Notify the channel that the current user started typing.
+     *
+     * @return void
      */
     public function startedTyping(): void
     {
-        UserTyping::dispatch($this->conversationId, (int) Auth::id(), true);
+        $this->authorizeConversationAccess();
+
+        UserTyping::dispatch($this->conversationId, Auth::id(), true);
     }
 
     /**
      * Notify the channel that the current user stopped typing.
+     *
+     * @return void
      */
     public function stoppedTyping(): void
     {
-        UserTyping::dispatch($this->conversationId, (int) Auth::id(), false);
+        $this->authorizeConversationAccess();
+
+        UserTyping::dispatch($this->conversationId, Auth::id(), false);
     }
 
     /**
-     * Update messages in real time.
+     * Generate temporary upload URLs for the current attachments.
+     *
+     * @return array<int, array{path: string, url: string}>
      */
-    public function updateMessagesInRealTime(array $message): void
+    public function getPresignedUrls(): array
     {
-        // Since we push the sender's message directly in sendMessage then we don't include it here to avoid duplication
-        if (in_array($message['id'], array_column($this->messages, 'id'))) {
-            return;
-        }
+        $this->authorizeConversationAccess();
+        $this->presignedUrls = [];
 
-        $this->messages[] = [
-            'id' => $message['id'],
-            'content' => $message['content'],
-            'sender_id' => $message['sender_id'],
-            'created_at' => $message['created_at'],
-            'user' => [
-                'id' => $message['user']['id'],
-                'first_name' => $message['user']['first_name'],
-                'image' => $message['user']['image'],
-            ],
-            'attachments' => $message['attachments'] ?? [],
-        ];
-    }
-
-    /**
-     * Processing attachments asynchronously via queue.
-     */
-    public function handleAttachments(int $messageId, array $removedIndices = []): array
-    {
-        $keptAttachments = $removedIndices ? array_filter(
-            $this->attachments,
-            fn ($index) => ! in_array($index, $removedIndices),
-            ARRAY_FILTER_USE_KEY,
-        ) : $this->attachments;
-
-        $savedAttachments = [];
-
-        // Store the images locally first so worker can pick them later
-        foreach ($keptAttachments as $attachment) {
+        foreach ($this->attachments as $index => $attachment) {
             $fileName = sprintf(
                 '%s_%s_%s_%s',
                 Auth::id(),
                 $this->conversationId,
                 time(),
-                $attachment->getClientOriginalName(),
+                $attachment['name'],
             );
 
-            $finalPath = 'profile-pictures/'.$fileName;
+            $path = 'chat-attachments/' . $fileName;
 
-            // It stores in local by default according to the filesystem configurations
-            $attachment->storeAs(path: 'tmp-attachments', name: $fileName);
-            ProcessImageUpload::dispatch('tmp-attachments/'.$fileName, $finalPath);
-
-            // Save attachment record to database
-            $savedAttachment = Attachment::create([
-                'message_id' => $messageId,
-                'path' => $finalPath,
-            ]);
-
-            $savedAttachments[] = [
-                'id' => $savedAttachment->id,
-                'path' => $savedAttachment->path,
+            $this->presignedUrls[$index] = [
+                'path' => $path,
+                'url' => str_replace('host.docker.internal', 'localhost', Storage::disk('s3')->temporaryUploadUrl($path, now()->addMinutes(10))['url']),
             ];
         }
 
-        return $savedAttachments;
+        return $this->presignedUrls;
     }
 
-    public function render()
+    /**
+     * Create attachment records for files uploaded with the message.
+     *
+     * @param int $messageId
+     *
+     * @return void
+     */
+    private function handleAttachments(int $messageId): void
     {
-        return view('livewire/components/conversation');
+        foreach ($this->attachments as $index => $attachment) {
+            if (!isset($this->presignedUrls[$index])) {
+                continue;
+            }
+
+            $mimeType = $attachment['type'];
+
+            Attachment::create([
+                'message_id' => $messageId,
+                'path' => $this->presignedUrls[$index]['path'],
+                'original_name' => $attachment['name'],
+                'mime_type' => $mimeType,
+                'size' => $attachment['size'],
+                'type' => str_starts_with($mimeType, 'image/') ? 'image' : 'document',
+            ]);
+        }
+    }
+
+    /**
+     * Render the conversation component.
+     *
+     * @return View
+     */
+    public function render(): View
+    {
+        return view('livewire.components.conversation');
     }
 }

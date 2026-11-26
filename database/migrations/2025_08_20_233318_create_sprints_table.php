@@ -17,7 +17,7 @@ return new class extends Migration
             $table->date('start_date');
             $table->date('end_date');
             $table->boolean('is_closed')->default(0);
-            $table->unsignedInteger('project_id');
+            $table->unsignedInteger('project_id')->index();
             $table->foreign('project_id')->references('id')->on('projects')->cascadeOnUpdate()->cascadeOnDelete();
             $table->timestamps();
         });

@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('path');
             // We can use $table->foreignId('message_id')->constrained()->cascadeOnDelete->cascadeOnUpdate()
             // but we use foreign() to make unsigned int instead of big int
-            $table->unsignedInteger('message_id')->nullable();
+            $table->unsignedInteger('message_id')->nullable()->index();
             $table->foreign('message_id')->references('id')->on('messages')->cascadeOnDelete()->cascadeOnUpdate();
             $table->timestamps();
         });

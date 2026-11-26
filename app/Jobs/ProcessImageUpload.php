@@ -28,8 +28,25 @@ class ProcessImageUpload implements ShouldQueue
 
     public int $backoff = 30;
 
-    public function __construct(public string $tempPath, public string $targetPath) {}
+    /**
+     * Create a job to process and upload a temporary image.
+     *
+     * @param string $tempPath
+     * @param string $targetPath
+     * @param bool $skipResize
+     * @return void
+     */
+    public function __construct(
+        public string $tempPath,
+        public string $targetPath,
+        public bool $skipResize = false
+    ) {}
 
+    /**
+     * Resize the image when requested, upload it to S3, and remove the local copy after success.
+     *
+     * @return void
+     */
     public function handle(): void
     {
         $localStorage = Storage::disk('local');
@@ -39,13 +56,17 @@ class ProcessImageUpload implements ShouldQueue
         }
 
         try {
-            $manager = ImageManager::gd();
+            if ($this->skipResize) {
+                $thumbnailData = $localStorage->get($this->tempPath);
+            } else {
+                $manager = ImageManager::gd();
 
-            $thumbnailData = $manager
-                ->read($localStorage->path($this->tempPath))
-                ->cover(self::THUMB_WIDTH, self::THUMB_HEIGHT)
-                ->toJpeg(self::JPEG_QUALITY)
-                ->toString();
+                $thumbnailData = $manager
+                    ->read($localStorage->path($this->tempPath))
+                    ->cover(self::THUMB_WIDTH, self::THUMB_HEIGHT)
+                    ->toJpeg(self::JPEG_QUALITY)
+                    ->toString();
+            }
 
             $isUploaded = Storage::disk('s3')->put($this->targetPath, $thumbnailData, [
                 'CacheControl' => 'max-age=31536000, public',
@@ -64,6 +85,12 @@ class ProcessImageUpload implements ShouldQueue
         }
     }
 
+    /**
+     * Log a permanent failure and remove the temporary local image.
+     *
+     * @param Throwable $e
+     * @return void
+     */
     public function failed(Throwable $e): void
     {
         Log::error('Image job failed permanently', ['error' => $e->getMessage()]);

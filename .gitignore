@@ -5,9 +5,9 @@
 /public/storage
 
 /storage/framework/views/**
-
 /vendor
 /docker
+/localstack
 .env
 .env.backup
 .env.production
@@ -24,5 +24,7 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+/.claude
+/.mcp.json
 # PHP CS Fixer
 .php-cs-fixer.cache

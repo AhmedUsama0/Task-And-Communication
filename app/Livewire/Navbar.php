@@ -1,22 +1,44 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Livewire;
 
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Illuminate\Contracts\View\View;
 
 class Navbar extends Component
 {
     use WithFileUploads;
 
+    /**
+     * @var mixed
+     */
     public $photo;
 
-    public function logout(): void
+    /**
+     * Log out the current user and redirect to the login page.
+     *
+     * @return mixed
+     */
+    public function logout()
     {
         Auth::logout();
+        session()->invalidate();
+        session()->regenerateToken();
+
+        return $this->redirect(route('login'), navigate: false);
     }
 
+    /**
+     * Change the current locale and update the previous URL.
+     *
+     * @param string $selectedLocale
+     *
+     * @return void
+     */
     public function changeLocale($selectedLocale): void
     {
         $currentLocale = app()->currentLocale();
@@ -26,6 +48,11 @@ class Navbar extends Component
         redirect($newUrl);
     }
 
+    /**
+     * Validate and save the user's profile photo.
+     *
+     * @return void
+     */
     public function save(): void
     {
         $this->validate([
@@ -51,8 +78,13 @@ class Navbar extends Component
         session()->flash('success', __('Image is changed sucessfully'));
     }
 
+    /**
+     * Render the navbar component.
+     * 
+     * @return View
+     */
     public function render()
     {
-        return view('livewire/components/navbar');
+        return view('livewire.components.navbar');
     }
 }

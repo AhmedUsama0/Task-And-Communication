@@ -14,6 +14,11 @@ class Sprint extends Model
     use HasFactory;
 
     /**
+     * @var array<int, string>
+     */
+    protected $fillable = ['name', 'start_date', 'end_date', 'is_closed', 'project_id'];
+
+    /**
      * The one to many relationship between a spirnt and a task.
      * Sprint is the parent model while the task is the child model.
      */

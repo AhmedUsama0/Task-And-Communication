@@ -18,9 +18,7 @@ return new class extends Migration
                 TaskPriority::Medium->value,
                 TaskPriority::High->value,
                 TaskPriority::Critical->value,
-            ])
-                ->default(TaskPriority::Low->value)
-                ->after('time_spent');
+            ])->default(TaskPriority::Low->value)->after('time_spent');
         });
     }
 

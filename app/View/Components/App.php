@@ -10,10 +10,10 @@ class App extends Component
 {
     /**
      * Create a new component instance.
+     *
+     * @param  string  $title
      */
-    public function __construct(
-        public string $title = '',
-    ) {}
+    public function __construct(public string $title) {}
 
     /**
      * Get the view / contents that represent the component.

@@ -9,6 +9,8 @@ Route::prefix('{locale?}')->group(function (): void {
         return view('pages.home');
     })->name('home')->middleware('auth');
 
-    Route::get('/login', Login::class)->name('login')->middleware('guest');
-    Route::get('/register', Register::class)->name('register')->middleware('guest');
+    Route::get('/login', Login::class)->name('login');
+    Route::middleware('guest')->group(function (): void {
+        Route::get('/register', Register::class)->name('register');
+    });
 });

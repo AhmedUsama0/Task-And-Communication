@@ -3,7 +3,7 @@
 namespace App\Events;
 
 use App\Models\Message;
-use Illuminate\Broadcasting\Channel;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
@@ -32,7 +32,7 @@ class MessageSent implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new Channel('conversation-'.$this->conversationId),
+            new PrivateChannel('conversation-'.$this->conversationId),
         ];
     }
 
@@ -41,6 +41,7 @@ class MessageSent implements ShouldBroadcast
      */
     public function broadcastWith(): array
     {
+        $this->message->loadMissing('attachments');
         return [
             'message' => [
                 'id' => $this->message->id,
@@ -52,6 +53,7 @@ class MessageSent implements ShouldBroadcast
                     'first_name' => $this->message->user->first_name,
                     'image' => $this->message->user->image,
                 ],
+                'attachments' => $this->message->attachments->toArray(),
             ],
         ];
     }

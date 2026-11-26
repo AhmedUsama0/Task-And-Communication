@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -13,11 +15,29 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory(10)->create();
+        foreach ([
+            ['first_name' => 'Ada', 'last_name' => 'Lovelace', 'email' => 'ada.lovelace@example.com'],
+            ['first_name' => 'Grace', 'last_name' => 'Hopper', 'email' => 'grace.hopper@example.com'],
+            ['first_name' => 'Katherine', 'last_name' => 'Johnson', 'email' => 'katherine.johnson@example.com'],
+            ['first_name' => 'Alan', 'last_name' => 'Turing', 'email' => 'alan.turing@example.com'],
+            ['first_name' => 'Margaret', 'last_name' => 'Hamilton', 'email' => 'margaret.hamilton@example.com'],
+        ] as $userData) {
+            User::query()->updateOrCreate(
+                ['email' => $userData['email']],
+                [
+                    'first_name' => $userData['first_name'],
+                    'last_name' => $userData['last_name'],
+                    'email_verified_at' => now(),
+                    'password' => Hash::make('password'),
+                ],
+            );
+        }
 
-        // User::factory()->create([
-        //     'first_name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
+        $this->call([
+            StatusSeeder::class,
+            ProjectSeeder::class,
+            SprintSeeder::class,
+            TaskSeeder::class,
+        ]);
     }
 }

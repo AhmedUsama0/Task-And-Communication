@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
 use App\Models\Status;
@@ -12,6 +14,8 @@ class StatusSeeder extends Seeder
      */
     public function run(): void
     {
-        Status::factory(3)->create();
+        foreach (['To Do', 'In Progress', 'In Review', 'Done'] as $status) {
+            Status::query()->updateOrCreate(['status' => $status]);
+        }
     }
 }

@@ -2,6 +2,7 @@
 
 use App\Models\Task;
 use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\DB;
 
 // Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
 //     return (int) $user->id === (int) $id;
@@ -20,8 +21,15 @@ Broadcast::channel('task-{taskId}', function ($user, $taskId) {
         return false;
     }
 
-    $isOwner = $user->myProjects()->where('id', $sprint->project_id)->exists();
-    $isMember = $user->projectsAsMember()->where('projects.id', $sprint->project_id)->exists();
+    return DB::table('project_team')->where('project_id', $sprint->project_id)->where('user_id', $user->id)->exists();
+});
 
-    return $isMember || $isOwner;
+// This checks if the user allowed to listen to the channel or not.
+// Laravel echo sends a request to the private channel which trigger this logic inside.
+Broadcast::channel('conversation-{conversationId}', function ($user, $conversationId) {
+    return $user->conversations()->where('conversations.id', $conversationId)->exists();
+});
+
+Broadcast::channel('user-{userId}', function ($user, $userId) {
+    return (int) $user->id === (int) $userId;
 });

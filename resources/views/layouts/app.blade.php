@@ -17,7 +17,10 @@
 
         @livewireStyles
     </head>
-    <body class="grid grid-cols-12 grid-rows-12 min-h-screen overflow-y-hidden max-lg:grid-rows-body-grid-row-mobile">
+    <body class="grid h-screen grid-cols-1 grid-rows-layout lg:grid-cols-layout-desktop bg-canvas text-content">
+        @guest
+            <x-theme-toggle class="fixed right-4 top-4 z-50" />
+        @endguest
         @auth
             @livewire('sidebar')
             @livewire('navbar')

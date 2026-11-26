@@ -2,26 +2,44 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Default colors (light mode) */
+:root {
+    --color-canvas: #F9FBFC;
+    --color-surface: #FFFFFF;
+    --color-surface-raised: #F3F5F7;
+    --color-line: #E5E7EB;
+    --color-content: #111827;
+    --color-content-muted: #4B5563;
+    --color-heading: #111827;
+}
+
+.dark {
+    --color-canvas: #1F2937;
+    --color-surface: #1F2937;
+    --color-surface-raised: #374151;
+    --color-line: #4B5563;
+    --color-content: #F3F4F6;
+    --color-content-muted: #D1D5DB;
+    --color-heading: #F9FAFB;
+}
+
 @layer base {
+    [x-cloak] {
+        display: none !important;
+    }
+
     input[type='checkbox'],
     input[type='radio'] {
-        @apply w-4 h-4 border border-gray-300 rounded bg-gray-50 focus:ring-2 focus:ring-blue-300;
+        @apply w-4 h-4 border border-line rounded bg-surface focus:ring-2 focus:ring-blue-300;
     }
 
-    h1 {
-        @apply text-h1;
-    }
-
-    h2 {
-        @apply text-h2;
-    }
-
-    h3 {
-        @apply text-h3;
-    }
+    h1 { @apply text-h1 text-heading; }
+    h2 { @apply text-h2 text-heading; }
+    h3 { @apply text-h3 text-heading; }
 }
 
 @layer components {
+    /* Button base and variants */
     .btn {
         @apply text-white text-base rounded-lg py-2 px-4 font-medium;
     }
@@ -30,12 +48,46 @@
         @apply p-1.5 text-white rounded-lg transition-colors;
     }
 
+    .chevron-icon {
+        @apply h-4 w-4 shrink-0;
+    }
+
     .btn-primary {
-        @apply bg-primary hover:bg-blue-600 disabled:bg-gray-300;
+        @apply bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300;
+    }
+
+    .btn-secondary {
+        @apply bg-surface-raised hover:bg-line text-content font-medium rounded-lg transition px-4 py-2;
+    }
+
+    .btn-danger {
+        @apply bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition px-4 py-2;
     }
 
     .form-input {
-         @apply shadow-sm bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg 
-                focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5;
+        @apply shadow-sm bg-surface border border-line text-content text-sm rounded-lg
+                focus:ring-primary focus:border-primary block w-full p-2.5 placeholder-content-muted;
+    }
+
+    .form-select {
+        @apply shadow-sm bg-surface-raised border border-line text-content text-sm rounded-lg
+                focus:ring-primary focus:border-primary block w-full p-2.5 placeholder-content-muted;
+    }
+
+    .form-textarea {
+        @apply shadow-sm bg-surface-raised border border-line text-content text-sm rounded-lg
+                focus:ring-primary focus:border-primary block w-full p-2.5 placeholder-content-muted;
+    }
+
+    .form-label {
+        @apply block mb-2 text-sm font-medium text-content-muted;
+    }
+
+    .form-error {
+        @apply text-sm text-red-400 mt-1 block;
+    }
+
+    .form-help {
+        @apply text-sm text-content-muted mt-1 block;
     }
 }

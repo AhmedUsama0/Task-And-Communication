@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -17,7 +19,7 @@ class StatusFactory extends Factory
     public function definition(): array
     {
         return [
-            'status' => fake()->name(),
+            'status' => fake()->randomElement(['To Do', 'In Progress', 'In Review', 'Done']),
         ];
     }
 }

@@ -1,13 +1,28 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Livewire;
 
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
+use Illuminate\View\View;
 
 class Sidebar extends Component
 {
-    public function placeholder()
+    /**
+     * @var array<string, string>
+     */
+    protected $listeners = [
+        'refresh' => '$refresh'
+    ];
+
+    /**
+     * Render a placeholder while the sidebar loads.
+     *
+     * @return string
+     */
+    public function placeholder(): string
     {
         return <<<'HTML'
         <aside>
@@ -17,15 +32,15 @@ class Sidebar extends Component
         HTML;
     }
 
+    /**
+     * Render the sidebar component.
+     *
+     * @return View
+     */
     public function render()
     {
-        $authUser = Auth::user();
-
-        return view('livewire/components/sidebar', [
-            'my_projects' => [
-                ...$authUser->myProjects()->select('id', 'title')->get(),
-                ...$authUser->projectsAsMember()->select('id', 'title')->get(),
-            ],
+        return view('livewire.components.sidebar', [
+            'my_projects' => Auth::user()->projects
         ]);
     }
 }

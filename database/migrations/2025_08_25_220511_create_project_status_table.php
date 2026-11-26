@@ -12,8 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('project_status', function (Blueprint $table): void {
-            $table->unsignedInteger('project_id')->nullable();
-            $table->unsignedInteger('status_id')->nullable();
+            $table->unsignedInteger('project_id')->nullable()->index();
+            $table->unsignedInteger('status_id')->nullable()->index();
             $table->foreign('project_id')->references('id')->on('projects')->cascadeOnUpdate()->nullOnDelete();
             $table->foreign('status_id')->references('id')->on('statuses')->cascadeOnUpdate()->nullOnDelete();
         });

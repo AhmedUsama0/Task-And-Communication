@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->text('content');
-            $table->unsignedInteger('task_id');
-            $table->unsignedInteger('created_by');
+            $table->unsignedInteger('task_id')->index();
+            $table->unsignedInteger('created_by')->index();
             $table->timestamps();
             $table->foreign('task_id')->references('id')->on('tasks')->cascadeOnUpdate()->cascadeOnDelete();
             $table->foreign('created_by')->references('id')->on('users')->cascadeOnUpdate()->cascadeOnDelete();
