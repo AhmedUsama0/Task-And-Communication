@@ -19,7 +19,6 @@ class ProjectFactory extends Factory
         return [
             'title' => fake()->name(),
             'deadline' => fake()->date(),
-            'is_private' => 1,
             'created_by' => 1,
         ];
     }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Enums\ConversationType;
 use App\Livewire\ChatManager;
 use App\Models\Conversation;
 use App\Models\User;
@@ -20,7 +19,7 @@ class IncomingDirectMessageTest extends TestCase
     {
         $recipient = User::factory()->create();
         $sender = User::factory()->create();
-        $conversation = Conversation::create(['type' => ConversationType::Direct]);
+        $conversation = Conversation::create();
         $conversation->users()->attach([$recipient->id, $sender->id]);
 
         Livewire::actingAs($recipient)
@@ -34,7 +33,7 @@ class IncomingDirectMessageTest extends TestCase
         $recipient = User::factory()->create();
         $sender = User::factory()->create();
         $otherUser = User::factory()->create();
-        $conversation = Conversation::create(['type' => ConversationType::Direct]);
+        $conversation = Conversation::create();
         $conversation->users()->attach([$sender->id, $otherUser->id]);
 
         Livewire::actingAs($recipient)
@@ -47,7 +46,7 @@ class IncomingDirectMessageTest extends TestCase
     {
         $recipient = User::factory()->create();
         $sender = User::factory()->create();
-        $conversation = Conversation::create(['type' => ConversationType::Direct]);
+        $conversation = Conversation::create();
         $conversation->users()->attach([$recipient->id, $sender->id]);
 
         Livewire::actingAs($recipient)

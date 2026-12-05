@@ -67,7 +67,6 @@ class ProjectSeeder extends Seeder
                 ['title' => $title, 'created_by' => $owner->id],
                 [
                     'deadline' => now()->addMonths(3)->toDateString(),
-                    'is_private' => false,
                 ],
             );
 

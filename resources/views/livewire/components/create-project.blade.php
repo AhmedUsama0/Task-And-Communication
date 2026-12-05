@@ -59,17 +59,7 @@
                         @enderror
                     </div>
 
-                    <div class="mb-5">
-                        <label for="is_private" class="form-label">{{__('Is Private')}}</label>
-                        <select name="is_private" id="is_private" wire:model="is_private" class="form-select w-full">
-                            <option value="1">Yes</option>
-                            <option value="0" selected>No</option>
-                        </select>
-                        @error('is_private')
-                            <span class="form-error">{{$message}}</span>
-                        @enderror
-                    </div>
-                    <div class="mb-5">
+                                        <div class="mb-5">
                         <label for="members" class="form-label">{{__('Members')}}</label>
                         <div class="relative">
                             <input type="search"

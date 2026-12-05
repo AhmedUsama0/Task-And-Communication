@@ -15,6 +15,8 @@ class UserTyping implements ShouldBroadcast
     use InteractsWithSockets;
     use SerializesModels;
 
+    public $broadcastQueue = 'chats';
+
     /**
      * Create a new event instance.
      */

@@ -25,11 +25,7 @@ class EditProject extends Component
      */
     public string $deadline = '';
 
-    /**
-     * @var bool
-     */
-    public bool $is_private = false;
-
+    
     /**
      * @var array<string, mixed>
      */
@@ -47,7 +43,6 @@ class EditProject extends Component
     {
         $this->title = $this->project->title;
         $this->deadline = $this->project->deadline;
-        $this->is_private = $this->project->is_private;
     }
 
     /**
@@ -60,7 +55,6 @@ class EditProject extends Component
         return [
             'title' => ['required', 'string', 'max:255'],
             'deadline' => ['nullable', 'date'],
-            'is_private' => ['boolean'],
         ];
     }
 
@@ -114,7 +108,6 @@ class EditProject extends Component
         $this->project->update([
             'title' => $validated['title'],
             'deadline' => $validated['deadline'],
-            'is_private' => $validated['is_private'],
         ]);
 
         $this->dispatch('refresh')->to(ProjectDetails::class);

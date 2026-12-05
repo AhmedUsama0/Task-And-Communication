@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
-use App\Enums\ConversationType;
 use App\Models\Conversation;
 use Exception;
 use Illuminate\Support\Facades\Auth;
@@ -65,7 +64,7 @@ class ChatManager extends Component
         $member_id = $member['member_id'];
 
         try {
-            $conversation_id = Auth::user()->conversations()->where('type', ConversationType::Direct)->whereHas('users', function ($query) use ($member_id) {
+            $conversation_id = Auth::user()->conversations()->whereHas('users', function ($query) use ($member_id) {
                 return $query->where('users.id', $member_id);
             })->first()?->id;
 
@@ -77,7 +76,7 @@ class ChatManager extends Component
 
             if (!$conversation_id) {
                 $conversation_id = DB::transaction(function () use ($member_id) {
-                    $conversation = Conversation::create(['type' => ConversationType::Direct]);
+                    $conversation = Conversation::create();
                     $conversation->users()->attach([$member_id, Auth::id()]);
                     return $conversation->id;
                 });
@@ -108,7 +107,6 @@ class ChatManager extends Component
 
         $isParticipant = Conversation::query()
             ->whereKey($conversationId)
-            ->where('type', ConversationType::Direct)
             ->whereHas('users', fn ($query) => $query->where('users.id', Auth::id()))
             ->whereHas('users', fn ($query) => $query->where('users.id', $senderId))
             ->exists();

@@ -11,7 +11,9 @@ use App\Models\Attachment;
 use App\Models\Conversation as ConversationModel;
 use App\Models\Message;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Illuminate\View\View;
@@ -105,27 +107,29 @@ class Conversation extends Component
     {
         $conversation = $this->authorizeConversationAccess()->load('users:id,first_name');
 
+        $allowedMimeTypes = array_keys(config('filesystems.chat.allowed_mimes'));
+
         $this->validate([
             'message' => 'required_without:attachments',
             'attachments' => 'required_without:message|array|max:10',
             'attachments.*.name' => 'required|string',
-            'attachments.*.size' => 'required|integer|max:80240000',
-            'attachments.*.type' => 'required|string',
+            'attachments.*.size' => 'required|integer|max:' . config('filesystems.chat.max_file_size'),
+            'attachments.*.type' => ['required', 'string', Rule::in($allowedMimeTypes)],
         ]);
 
-        $message = Message::create([
-            'content' => trim($this->message),
-            'sender_id' => Auth::id(),
-            'conversation_id' => $this->conversationId,
-        ]);
+        DB::transaction(function () use ($conversation) {
+            $message = Message::create([
+                'content' => trim($this->message),
+                'sender_id' => Auth::id(),
+                'conversation_id' => $this->conversationId,
+            ]);
 
-        $this->handleAttachments($message->id);
+            $this->handleAttachments($message->id);
 
-        $this->reset(['message', 'attachments', 'presignedUrls']);
+            $this->reset(['message', 'attachments', 'presignedUrls']);
 
-        MessageSent::dispatch($this->conversationId, $message);
+            MessageSent::dispatch($this->conversationId, $message);
 
-        if ($conversation->isDirect()) {
             $recipient = $conversation->users->first(fn ($user) => $user->id !== Auth::id());
 
             if (!$recipient) {
@@ -138,7 +142,7 @@ class Conversation extends Component
                 Auth::id(),
                 Auth::user()->getFullName()
             );
-        }
+        });
     }
 
     /**

@@ -31,11 +31,7 @@ class CreateProject extends Component
      */
     public string $deadline = '';
 
-    /**
-     * @var int $is_private
-     */
-    public int $is_private = 0;
-
+    
     /**
      * @var array<int, int>
      */
@@ -69,7 +65,6 @@ class CreateProject extends Component
         return [
             'title' => ['required', 'string', 'max:255'],
             'deadline' => ['required', 'date', 'after_or_equal:today'],
-            'is_private' => ['boolean'],
             'selectedMembersIds' => ['required', 'array'],
             'selectedMembersIds.*' => ['required', 'integer', 'distinct', Rule::exists('users', 'id')],
             'sprints' => ['required', 'array', 'min:1'],
@@ -123,7 +118,6 @@ class CreateProject extends Component
         $this->validate([
             'title' => $this->rules()['title'],
             'deadline' => $this->rules()['deadline'],
-            'is_private' => $this->rules()['is_private'],
             'selectedMembersIds' => $this->rules()['selectedMembersIds'],
             'selectedMembersIds.*' => $this->rules()['selectedMembersIds.*'],
         ]);
@@ -164,7 +158,6 @@ class CreateProject extends Component
             $project = Project::create([
                 'title' => $validated['title'],
                 'deadline' => $validated['deadline'],
-                'is_private' => $validated['is_private'],
                 'created_by' => Auth::id()
             ]);
 

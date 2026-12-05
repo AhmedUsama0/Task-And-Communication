@@ -16,6 +16,8 @@ class MessageNotification implements ShouldBroadcast
     use InteractsWithSockets;
     use SerializesModels;
 
+    public $broadcastQueue = 'chats';
+
     /**
      * Create a notification event for a conversation message.
      *
@@ -23,7 +25,6 @@ class MessageNotification implements ShouldBroadcast
      * @param int $recipientId
      * @param int $senderId
      * @param string $senderName
-     * @return void
      */
     public function __construct(
         public int $conversationId,

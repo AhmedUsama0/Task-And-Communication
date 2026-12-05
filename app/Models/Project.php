@@ -23,14 +23,7 @@ class Project extends Model
     /**
      * @var array<int, string>
      */
-    protected $fillable = ['title', 'deadline', 'is_private', 'created_by'];
-
-    /**
-     * @var array<string, string>
-     */
-    protected $casts = [
-        'is_private' => 'boolean',
-    ];
+    protected $fillable = ['title', 'deadline', 'created_by'];
 
     /**
      * Get the fields included in the project's search document.
@@ -168,7 +161,7 @@ class Project extends Model
      */
     public function isAccessibleBy(int $userId): bool
     {
-        return !$this->is_private || $this->isOwner($userId) || $this->isMember($userId);
+        return $this->isOwner($userId) || $this->isMember($userId);
     }
     
     /**

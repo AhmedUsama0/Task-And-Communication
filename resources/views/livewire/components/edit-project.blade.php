@@ -83,33 +83,7 @@
                                 @enderror
                             </div>
 
-                            <div>
-                                <label
-                                    for="editProjectPrivacy"
-                                    class="form-label">
-                                    {{ __('Privacy') }}
-                                </label>
-
-                                <select
-                                    id="editProjectPrivacy"
-                                    wire:model="is_private"
-                                    class="form-select">
-                                    <option value="1">
-                                        {{ __('Private') }}
-                                    </option>
-
-                                    <option value="0">
-                                        {{ __('Public') }}
-                                    </option>
-                                </select>
-
-                                @error('is_private')
-                                <span class="form-error">
-                                    {{ $message }}
-                                </span>
-                                @enderror
-                            </div>
-                        </div>
+                                                    </div>
                         <div class="mt-6 text-right">
                             <button
                                 type="submit"

@@ -105,15 +105,40 @@
         </div>
         <div class="border-t border-line p-2 bg-surface" 
              x-data="{
-                uploading: false, 
+                uploading: false,
                 progress: 0,
                 selectedFiles: [],
                 handleFileSelection(event) {
                     const files = Array.from(event.target.files);
+                    const maxFileSize = {{ config('filesystems.chat.max_file_size') }};
+                    const allowedMimeTypes = @js(array_keys(config('filesystems.chat.allowed_mimes')));
+
                     files.forEach(file => {
+                        if (file.size > maxFileSize) {
+                            window.dispatchEvent(new CustomEvent('notify', {
+                                detail: {
+                                    message: `${file.name} (${(file.size / 1024 / 1024).toFixed(1)}MB) exceeds ${(maxFileSize / 1024 / 1024).toFixed(0)}MB limit`,
+                                    type: 'error'
+                                }
+                            }));
+
+                            return;
+                        }
+
+                        if (!allowedMimeTypes.includes(file.type)) {
+                            window.dispatchEvent(new CustomEvent('notify', {
+                                detail: {
+                                    message: `${file.name} (${file.type}) is not an allowed file type`,
+                                    type: 'error'
+                                }
+                            }));
+
+                            return;
+                        }
+
                         this.selectedFiles.push(file);
                         const previewUrl = file.type.startsWith('image/') ? URL.createObjectURL(file) : null;
-                        
+
                         $wire.attachments.push({
                             name: file.name,
                             size: file.size,
@@ -121,12 +146,16 @@
                             previewUrl: previewUrl
                         });
                     });
+
+                    event.target.value = '';
                 },
                 removeAttachment(index) {
-                    $wire.attachments = $wire.attachments.filter((_,attachmentIndex) => attachmentIndex !== index );
+                    $wire.attachments = $wire.attachments.filter((_, attachmentIndex) => attachmentIndex !== index);
+                    this.selectedFiles = this.selectedFiles.filter((_, fileIndex) => fileIndex !== index);
                 },
                 async sendMessageAndScroll() {
                     try {
+                        const failedIndices = [];
                         if (this.selectedFiles.length) {
                             this.uploading = true;
                             this.progress = 0;
@@ -136,24 +165,49 @@
     
                             const uploadPromises = Object.entries(presignedData).map(async ([index, data]) => {
                                 const file = this.selectedFiles[index];
-                                
-                                const response = await fetch(data.url, {
-                                    method: 'PUT',
-                                    body: file,
-                                    headers: {
-                                        'Content-Type': file.type
+                                try {
+                                    const response = await fetch(data.url, {
+                                        method: 'PUT',
+                                        body: file,
+                                        headers: {
+                                            'Content-Type': file.type
+                                        }
+                                    });
+
+                                    if (!response.ok) {
+                                        throw new Error(`HTTP ${response.status}`);
                                     }
-                                });
-    
-                                if (!response.ok) {
-                                    throw new Error(`Failed to upload ${file.name}`);
+
+                                    uploadedCount++;
+                                    this.progress = (uploadedCount / totalFiles) * 100;
+                                    return { index, success: true };
+                                } catch (error) {
+                                    return { index, success: false, error: error.message, fileName: file.name };
                                 }
-    
-                                uploadedCount++;
-                                this.progress = (uploadedCount / totalFiles) * 100;
                             });
 
-                            await Promise.all(uploadPromises);
+                            const results = await Promise.all(uploadPromises);
+
+                            results.forEach(result => {
+                                if (!result.success) {
+                                    failedIndices.push(result.index);
+
+                                    window.dispatchEvent(new CustomEvent('notify', {
+                                        detail: {
+                                            message: `Failed to upload ${result.fileName}: ${result.error}`,
+                                            type: 'error'
+                                        }
+                                    }));
+                                }
+                            });
+
+                            if (failedIndices.length > 0) {
+                                failedIndices.sort((a, b) => b - a);
+                                failedIndices.forEach(i => {
+                                    this.selectedFiles.splice(i, 1);
+                                    this.$wire.attachments.splice(i, 1);
+                                });
+                            }
                         }
 
                         await $wire.stoppedTyping();
@@ -167,7 +221,12 @@
                         }
                     } catch (error) {
                         console.error('Upload failed:', error);
-                        alert('Failed to upload some attachments. Please try again.');
+                        window.dispatchEvent(new CustomEvent('notify', {
+                            detail: {
+                                message: 'Failed to send message. Please try again.',
+                                type: 'error'
+                            }
+                        }));
                     } finally {
                         this.uploading = false;
                         this.progress = 0;
@@ -226,7 +285,7 @@
                         <button @click="isPickerShown = !isPickerShown" type="button" class="p-1.5 text-content-muted hover:text-primary hover:bg-primary-lighter rounded-lg transition-colors">
                             <x-heroicon-o-face-smile class="w-5 h-5" />
                         </button>
-                        <div @click.outside="isPickerShown = false" x-show="isPickerShown" x-cloak class="absolute bottom-full left-0 mb-2 z-50"">
+                        <div @click.outside="isPickerShown = false" x-show="isPickerShown" x-cloak class="absolute bottom-full left-0 mb-2 z-50">
                             <emoji-picker></emoji-picker>
                         </div>
                     </div>

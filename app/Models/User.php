@@ -185,7 +185,6 @@ class User extends Authenticatable
      */
     public function conversations(): BelongsToMany
     {
-        return $this->belongsToMany(Conversation::class, 'conversation_participants')
-            ->withPivot('role', 'joined_at', 'last_read_at');
+        return $this->belongsToMany(Conversation::class, 'conversation_participants');
     }
 }

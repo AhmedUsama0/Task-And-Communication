@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Models\Conversation;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,8 +20,8 @@ class MessageFactory extends Factory
     {
         return [
             'content' => $this->faker->sentence,
-            'sender_id' => 1,
-            'conversation_id' => 1,
+            'sender_id' => User::inRandomOrder()->first()->id ?? 1,
+            'conversation_id' => Conversation::inRandomOrder()->first()->id ?? 1,
         ];
     }
 }

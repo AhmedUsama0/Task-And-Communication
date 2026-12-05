@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Events;
 
 use App\Models\Comment;
-use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
@@ -18,7 +17,6 @@ class CommentPosted implements ShouldBroadcast
     use InteractsWithSockets;
     use SerializesModels;
 
-    // Define the queue for the job to be placed which is created from this event
     public $broadcastQueue = 'comments';
 
     /**

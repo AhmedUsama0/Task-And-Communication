@@ -49,22 +49,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
     >
-        <div class="flex flex-col gap-y-2 sm:flex-row sm:items-center sm:gap-x-10 sm:gap-y-0">
-            <div class="flex items-center gap-x-2 text-content-muted sm:min-w-28">
-                <x-heroicon-o-eye class="w-5 h-5" />
-                <span>{{__('Visibility')}}</span>
-            </div>
-            <div class="flex max-w-full flex-wrap items-center gap-x-2 rounded-lg p-2 {{ $this->project->is_private ? 'bg-red text-red-500' : 'bg-green text-green-darker' }}">
-                @if ($this->project->is_private)
-                    <x-heroicon-o-lock-closed class="w-5 h-5 text-red-500" />
-                    <span class="font-medium">{{__('Private Board')}}</span>
-                @else
-                    <x-heroicon-o-globe-alt class="w-5 h-5 text-green-darker" />
-                    <span class="font-medium">{{__('Public Board')}}</span>
-                @endif
-            </div>
-        </div>
-
+        
         @if ($this->canEdit)
             @livewire('edit-project', [
                 'project' => $this->project

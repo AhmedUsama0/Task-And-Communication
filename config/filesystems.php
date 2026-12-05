@@ -29,7 +29,6 @@ return [
     */
 
     'disks' => [
-
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
@@ -74,4 +73,21 @@ return [
         public_path('storage') => storage_path('app/public'),
     ],
 
+    'chat' => [
+        'max_file_size' => env('CHAT_MAX_FILE_SIZE', 80 * 1024 * 1024),
+        'allowed_mimes' => [
+            'image/jpeg' => ['jpg', 'jpeg'],
+            'image/png' => ['png'],
+            'image/gif' => ['gif'],
+            'image/webp' => ['webp'],
+            'application/pdf' => ['pdf'],
+            'application/msword' => ['doc'],
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => ['docx'],
+            'application/vnd.ms-excel' => ['xls'],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => ['xlsx'],
+            'text/csv' => ['csv'],
+            'text/plain' => ['txt'],
+            'application/zip' => ['zip'],
+        ],
+    ],
 ];
