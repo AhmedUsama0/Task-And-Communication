@@ -10,9 +10,9 @@ use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
-use Illuminate\View\View;
 
 class Search extends Component
 {
@@ -32,16 +32,16 @@ class Search extends Component
         $userId = Auth::id();
 
         if ($userId === null) {
-            return new Collection();
+            return new Collection;
         }
 
-        $taskResults = new Collection();
+        $taskResults = new Collection;
 
         try {
             $taskResults = Task::search($this->query)
-                ->query(function ($query) use ($userId) {
+                ->query(function($query) use ($userId) {
                     return $query
-                        ->whereHas('project.team', fn ($teamQuery) => $teamQuery->whereKey($userId))
+                        ->whereHas('project.team', fn($teamQuery) => $teamQuery->whereKey($userId))
                         ->with([
                             'assignedTo:id,first_name,last_name,image',
                             'createdBy:id,first_name,last_name,image',
@@ -55,12 +55,12 @@ class Search extends Component
             Log::error(sprintf('Task search failed in %s: %s', __CLASS__, $exception->getMessage()));
         }
 
-        $projectResults = new Collection();
+        $projectResults = new Collection;
 
         try {
             $projectResults = Project::search($this->query)
-                ->query(fn ($query) => $query
-                    ->whereHas('team', fn ($teamQuery) => $teamQuery->whereKey($userId))
+                ->query(fn($query) => $query
+                    ->whereHas('team', fn($teamQuery) => $teamQuery->whereKey($userId))
                     ->with('team:id,first_name,last_name,image'))
                 ->get();
         } catch (Exception $exception) {

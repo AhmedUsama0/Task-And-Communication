@@ -14,12 +14,14 @@ class UserObserver
 {
     /**
      * Handle the User "updated" event.
-     * 
+     *
+     * @param User $user
+     *
      * @return void
      */
     public function updated(User $user): void
     {
-        if (!$user->wasChanged()) {
+        if (! $user->wasChanged()) {
             return;
         }
 
@@ -32,21 +34,21 @@ class UserObserver
             $userId = $user->id;
             $projectIds = $user->projects()->pluck('projects.id');
 
-            DB::afterCommit(static function () use ($userId, $projectIds): void {
+            DB::afterCommit(static function() use ($userId, $projectIds): void {
                 if ($projectIds->isNotEmpty()) {
                     Project::query()
                         ->whereKey($projectIds)
-                        ->chunkById(500, function ($projects): void {
+                        ->chunkById(500, function($projects): void {
                             $projects->searchable();
                         });
                 }
 
                 Task::query()
-                    ->where(function ($query) use ($userId): void {
+                    ->where(function($query) use ($userId): void {
                         $query->where('created_by', $userId)
                             ->orWhere('assigned_to', $userId);
                     })
-                    ->chunkById(500, function ($tasks): void {
+                    ->chunkById(500, function($tasks): void {
                         $tasks->searchable();
                     });
             });
@@ -55,7 +57,9 @@ class UserObserver
 
     /**
      * Handle the User "deleted" event.
-     * 
+     *
+     * @param User $user
+     *
      * @return void
      */
     public function deleted(User $user): void

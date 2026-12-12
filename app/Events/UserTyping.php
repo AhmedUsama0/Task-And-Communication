@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Events;
 
 use App\Models\User;
-use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
@@ -15,15 +17,22 @@ class UserTyping implements ShouldBroadcast
     use InteractsWithSockets;
     use SerializesModels;
 
-    public $broadcastQueue = 'chats';
+    /**
+     * @var string
+     */
+    public string $broadcastQueue = 'chats';
 
     /**
-     * Create a new event instance.
+     * UserTyping constructor.
+     *
+     * @param int  $conversationId
+     * @param int  $userId
+     * @param bool $typing
      */
     public function __construct(
         public int $conversationId,
         public int $userId,
-        public bool $typing
+        public bool $typing,
     ) {}
 
     /**
@@ -32,7 +41,7 @@ class UserTyping implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('conversation-'.$this->conversationId),
+            new PrivateChannel('conversation-' . $this->conversationId),
         ];
     }
 
@@ -47,7 +56,7 @@ class UserTyping implements ShouldBroadcast
             'typing' => $this->typing,
             'user' => $user ? [
                 'id' => $user->id,
-                'first_name' => $user->first_name
+                'first_name' => $user->first_name,
             ] : null,
         ];
     }

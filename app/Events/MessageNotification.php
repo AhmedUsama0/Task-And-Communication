@@ -16,37 +16,40 @@ class MessageNotification implements ShouldBroadcast
     use InteractsWithSockets;
     use SerializesModels;
 
-    public $broadcastQueue = 'chats';
+    /**
+     * @var string
+     */
+    public string $broadcastQueue = 'chats';
 
     /**
-     * Create a notification event for a conversation message.
+     * MessageNotification constructor.
      *
-     * @param int $conversationId
-     * @param int $recipientId
-     * @param int $senderId
+     * @param int    $conversationId
+     * @param int    $recipientId
+     * @param int    $senderId
      * @param string $senderName
      */
     public function __construct(
         public int $conversationId,
         public int $recipientId,
         public int $senderId,
-        public string $senderName
+        public string $senderName,
     ) {}
 
     /**
      * Get the channel the event should broadcast on.
      *
-     * @return array<int, PrivateChannel>
+     * @return array
      */
     public function broadcastOn(): array
     {
-        return [new PrivateChannel('user-'.$this->recipientId)];
+        return [new PrivateChannel('user-' . $this->recipientId)];
     }
 
     /**
      * Get the message-notification payload to broadcast.
      *
-     * @return array<string, int|string>
+     * @return array
      */
     public function broadcastWith(): array
     {

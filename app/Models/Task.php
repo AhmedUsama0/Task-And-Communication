@@ -19,9 +19,6 @@ class Task extends Model
     use HasFactory;
     use Searchable;
 
-    /**
-     * @var array<int, string>
-     */
     protected $fillable = [
         'title',
         'description',
@@ -33,9 +30,6 @@ class Task extends Model
         'created_by',
     ];
 
-    /**
-     * @var array<string, string>
-     */
     protected $casts = [
         'priority' => TaskPriority::class,
     ];
@@ -43,6 +37,8 @@ class Task extends Model
     /**
      * Define the data send to the meilisearch.
      * Every time you change the data, you need to restart the redis worker to pick up the new definition.
+     *
+     * @return array
      */
     public function toSearchableArray(): array
     {
@@ -58,8 +54,10 @@ class Task extends Model
     /**
      * Customize Scout's bulk query before it fetches model chunks (for example, during scout:import).
      * Select only the Task columns needed to build search documents and load their relationships.
+     *
+     * @param Builder $query
      */
-    public function makeAllSearchableUsing(Builder $query)
+    public function makeAllSearchableUsing(Builder $query): Builder
     {
         return $query
             ->select('id', 'title', 'sprint_id', 'assigned_to', 'created_by');
@@ -70,8 +68,9 @@ class Task extends Model
      * Eager-load the document's relationships for the whole collection to avoid one lazy query per Task.
      * For individual indexing, the collection contains one Task.
      *
-     * @param BaseCollection<int, Task> $models
-     * @return BaseCollection<int, Task>
+     * @param BaseCollection $models
+     *
+     * @return BaseCollection
      */
     public function makeSearchableUsing(BaseCollection $models): BaseCollection
     {
@@ -88,6 +87,8 @@ class Task extends Model
 
     /**
      * Define the index name of the task model in meiliserach.
+     *
+     * @return string
      */
     public function searchableAs(): string
     {
@@ -96,6 +97,8 @@ class Task extends Model
 
     /**
      * One to one relationship between the user assigned to a task and the task itself.
+     *
+     * @return BelongsTo
      */
     public function assignedTo(): BelongsTo
     {
@@ -104,6 +107,8 @@ class Task extends Model
 
     /**
      * One to one relationship between the user created a taks and the task itself.
+     *
+     * @return BelongsTo
      */
     public function createdBy(): BelongsTo
     {
@@ -113,6 +118,8 @@ class Task extends Model
     /**
      * One to many relationship between statuses and tasks.
      * BelongsTo means rleated Model (status) belongs to the Task model so the Task Model has status_id foregin key.
+     *
+     * @return BelongsTo
      */
     public function status(): BelongsTo
     {
@@ -121,6 +128,8 @@ class Task extends Model
 
     /**
      * One to many relationship between sprints and tasks.
+     *
+     * @return BelongsTo
      */
     public function sprint(): BelongsTo
     {
@@ -129,6 +138,8 @@ class Task extends Model
 
     /**
      * Get the project model from the task model through the sprint model.
+     *
+     * @return HasOneThrough
      */
     public function project(): HasOneThrough
     {
@@ -138,7 +149,7 @@ class Task extends Model
             'id', // Primary key of the intermediate model (Sprint)
             'id', // Primary key of the final model (Project)
             'sprint_id', // Foreign key on the current model (Task)
-            'project_id', // Foreign key on the intermediate model (Sprint)
+            'project_id' // Foreign key on the intermediate model (Sprint)
         );
     }
 }

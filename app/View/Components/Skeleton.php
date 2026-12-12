@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\View\Components;
 
-use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
 class Skeleton extends Component
 {
     /**
-     * Create a new component instance.
+     * Skeleton constructor.
      */
     public function __construct()
     {
@@ -17,9 +18,11 @@ class Skeleton extends Component
     }
 
     /**
-     * Get the view / contents that represent the component.
+     * Get the view that represent the component.
+     *
+     * @return View
      */
-    public function render(): View|Closure|string
+    public function render(): View
     {
         return view('components.skeleton');
     }

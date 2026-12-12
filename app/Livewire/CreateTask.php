@@ -7,13 +7,13 @@ namespace App\Livewire;
 use App\Enums\TaskPriority;
 use App\Models\Sprint;
 use App\Models\Task;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Contracts\View\View;
 
 class CreateTask extends Component
 {
@@ -63,7 +63,7 @@ class CreateTask extends Component
      * @param Collection $statuses
      * @param Collection $teamMembers
      */
-    public function mount(?Collection $statuses,  ?Collection $teamMembers): void
+    public function mount(?Collection $statuses, ?Collection $teamMembers): void
     {
         $this->statuses = $statuses;
         $this->teamMembers = $teamMembers;
@@ -72,7 +72,9 @@ class CreateTask extends Component
     /**
      * Get the validation rules.
      *
-     * @return array<string, mixed>
+     * @param int $projectId
+     *
+     * @return array
      */
     protected function rules(int $projectId): array
     {
@@ -83,12 +85,12 @@ class CreateTask extends Component
             'status_id' => [
                 'required',
                 'integer',
-                Rule::exists('project_status', 'status_id')->where('project_id', $projectId),
+                Rule::exists('project_status', 'status_id')->where('project_id', $projectId)
             ],
             'assignedTo' => [
                 'nullable',
                 'integer',
-                Rule::exists('project_team', 'user_id')->where('project_id', $projectId),
+                Rule::exists('project_team', 'user_id')->where('project_id', $projectId)
             ],
         ];
     }
@@ -113,14 +115,14 @@ class CreateTask extends Component
 
     /**
      * Create a new task.
-     * 
+     *
      * @return void
      */
     public function createTask(): void
     {
         $sprint = $this->canCreateTask();
 
-        if (!$sprint) {
+        if (! $sprint) {
             return;
         }
 
@@ -145,12 +147,12 @@ class CreateTask extends Component
 
     /**
      * Check whether the authenticated user can create a task in the sprint.
-     * 
+     *
      * @return Sprint|null
      */
     private function canCreateTask(): ?Sprint
     {
-        if (!$this->sprintId) {
+        if (! $this->sprintId) {
             $this->dispatch(
                 'notify',
                 message: __('Something went wrong. Please refresh the page and try again. If problem persisted please contact the support.'),
@@ -164,8 +166,8 @@ class CreateTask extends Component
 
         $sprint = Sprint::with('project')->find($this->sprintId);
 
-        if (!$sprint || !$sprint->project) {
-             $this->dispatch(
+        if (! $sprint || ! $sprint->project) {
+            $this->dispatch(
                 'notify',
                 message: __('Something went wrong. Please refresh the page and ensure the sprint and project owns this task stil exist'),
                 type: 'error'
@@ -176,13 +178,13 @@ class CreateTask extends Component
             return null;
         }
 
-
-        if (!Gate::allows('update', $sprint->project)) {
+        if (! Gate::allows('update', $sprint->project)) {
             $this->dispatch(
                 'notify',
                 message: __('You do not have permission to create tasks in this sprint.'),
                 type: 'error'
             );
+
             return null;
         }
 
@@ -191,7 +193,7 @@ class CreateTask extends Component
 
     /**
      * Render the create task component.
-     * 
+     *
      * @return View
      */
     public function render(): View

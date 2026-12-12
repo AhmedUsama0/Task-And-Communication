@@ -9,20 +9,20 @@ use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Reactive;
 use Livewire\Component;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\View\View;
 
 class ProjectDetails extends Component
 {
     /**
      * The reactive project data payload passed from the parent component.
      * Avoids full component destruction/re-creation when switching projects.
-     * 
-     * @var array<string, int>
+     *
+     * @var array
      */
     #[Reactive]
     public array $data;
@@ -33,15 +33,15 @@ class ProjectDetails extends Component
     public string $searchQuery = '';
 
     /**
-     * @var array<string, string>
+     * @var array
      */
     protected $listeners = [
-        'refresh' => '$refresh'
+        'refresh' => '$refresh',
     ];
 
     /**
      * Get the current project instance based on the reactive project ID.
-     * 
+     *
      * @return Project
      */
     #[Computed]
@@ -56,7 +56,7 @@ class ProjectDetails extends Component
 
     /**
      * Determine if the authenticated user has administrative privileges for the project.
-     * 
+     *
      * @return bool
      */
     #[Computed]
@@ -67,8 +67,8 @@ class ProjectDetails extends Component
 
     /**
      * Retrieve the workflow statuses configured for this project, ordered by sort sequence.
-     * 
-     * @return Collection<int, \App\Models\Status>
+     *
+     * @return Collection
      */
     #[Computed]
     public function statuses(): Collection
@@ -82,21 +82,21 @@ class ProjectDetails extends Component
 
     /**
      * Retrieve the team members belonging to this project.
-     * 
-     * @return Collection<int, User>
+     *
+     * @return Collection
      */
     #[Computed]
     public function teamMembers(): Collection
     {
         return Cache::tags(['project-' . $this->data['project_id']])
-            ->remember('team_members_user_' . Auth::id(), 86400, function () {
+            ->remember('team_members_user_' . Auth::id(), 86400, function() {
                 return $this->project
                     ->team()
                     ->select('id', 'first_name', 'last_name', 'image')
-                    ->with(['conversations' => function ($query) {
+                    ->with(['conversations' => function($query) {
                         $query->select('id')->whereHas('users', fn($q) => $q->where('id', Auth::id()));
                     }])
-                    ->get()->map(function ($member) {
+                    ->get()->map(function($member) {
                         if ($member->id === Auth::id()) {
                             $member->setRelation('conversations', collect());
                         }
@@ -108,8 +108,8 @@ class ProjectDetails extends Component
 
     /**
      * Retrieve all sprints associated with the project.
-     * 
-     * @return Collection<int, \App\Models\Sprint>
+     *
+     * @return Collection
      */
     #[Computed]
     public function sprints(): Collection
@@ -122,17 +122,17 @@ class ProjectDetails extends Component
                 'tasks.assignedTo:id,first_name,last_name,image',
                 'tasks.createdBy:id,first_name,last_name,image',
                 'tasks.status:id,status',
-            ])->get()->map(function ($sprint) {
-            $sprint->setRelation('tasks', $sprint->tasks->groupBy('status.status'));
+            ])->get()->map(function($sprint) {
+                $sprint->setRelation('tasks', $sprint->tasks->groupBy('status.status'));
 
-            return $sprint;
-        });
+                return $sprint;
+            });
     }
 
     /**
      * Perform a searchable lookup for users matching the current search input string.
      *
-     * @return Collection<int, User>|null
+     * @return Collection
      */
     #[Computed]
     public function searchResults(): ?Collection
@@ -142,17 +142,17 @@ class ProjectDetails extends Component
         }
 
         return User::search($this->searchQuery)
-            ->query(fn ($query) => $query
+            ->query(fn($query) => $query
                 ->select('id', 'first_name', 'last_name', 'image')
-                ->whereDoesntHave('projects', fn ($projects) => $projects->whereKey($this->project->id)))
+                ->whereDoesntHave('projects', fn($projects) => $projects->whereKey($this->project->id)))
             ->get();
     }
 
     /**
      * Attach a new user to the project team.
-     * 
+     *
      * @param int $userId
-     * 
+     *
      * @return void
      */
     public function addTeamMember(int $userId): void
@@ -163,7 +163,7 @@ class ProjectDetails extends Component
 
         $this->authorize('manageMembers', $this->project);
 
-        if (!$this->project->team()->where('users.id', $userId)->exists()) {
+        if (! $this->project->team()->where('users.id', $userId)->exists()) {
             $this->project->team()->attach($userId, ['role' => 'member']);
             $this->project->syncSearchIndexAfterCommit();
             Cache::tags(['project-' . $this->project->id])->flush();
@@ -174,9 +174,9 @@ class ProjectDetails extends Component
 
     /**
      * Remove a user from the project team.
-     * 
+     *
      * @param int $userId
-     * 
+     *
      * @return void
      */
     public function removeTeamMember(int $userId): void
@@ -188,11 +188,11 @@ class ProjectDetails extends Component
         $this->authorize('manageMembers', $this->project);
         $projectId = $this->project->id;
 
-        DB::transaction(function () use ($userId, $projectId): void {
+        DB::transaction(function() use ($userId, $projectId): void {
             $this->project->team()->detach($userId);
 
             $tasks = Task::query()
-                ->whereHas('sprint', static function ($query) use ($projectId): void {
+                ->whereHas('sprint', static function($query) use ($projectId): void {
                     $query->where('project_id', $projectId);
                 })
                 ->where('assigned_to', $userId);
@@ -201,7 +201,7 @@ class ProjectDetails extends Component
             $tasks->update(['assigned_to' => null]);
 
             if ($taskIds->isNotEmpty()) {
-                DB::afterCommit(static function () use ($taskIds): void {
+                DB::afterCommit(static function() use ($taskIds): void {
                     foreach ($taskIds->chunk(500) as $taskIdChunk) {
                         Task::whereKey($taskIdChunk)->get()->searchable();
                     }

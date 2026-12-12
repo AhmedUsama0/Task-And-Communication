@@ -11,11 +11,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Conversation extends Model
 {
     /**
-     * @var array<int, string>
-     */
-    protected $fillable = [];
-
-    /**
      * Get the messages in the conversation.
      *
      * @return HasMany
@@ -39,6 +34,7 @@ class Conversation extends Model
      * Determine whether the given user participates in the conversation.
      *
      * @param int $userId
+     *
      * @return bool
      */
     public function isParticipant(int $userId): bool

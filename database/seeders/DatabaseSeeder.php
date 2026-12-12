@@ -76,11 +76,13 @@ class DatabaseSeeder extends Seeder
     /**
      * Create a dedicated project owned by the developer user,
      * and make them admin on all other seeded projects.
+     *
+     * @param User $devUser
      */
     private function seedDeveloperProjects(User $devUser): void
     {
         $statuses = Status::query()->orderBy('id')->pluck('id');
-        $statusPivot = $statuses->mapWithKeys(fn ($id, $index) => [$id => ['sort_order' => $index + 1]])->toArray();
+        $statusPivot = $statuses->mapWithKeys(fn($id, $index) => [$id => ['sort_order' => $index + 1]])->toArray();
 
         // 1. A project the developer OWNS (full access via created_by)
         $ownedProject = Project::query()->updateOrCreate(
@@ -106,6 +108,8 @@ class DatabaseSeeder extends Seeder
     /**
      * Create direct conversations between the developer user and all other users
      * so they can test real-time messaging immediately.
+     *
+     * @param User $devUser
      */
     private function seedDeveloperConversations(User $devUser): void
     {
@@ -114,11 +118,11 @@ class DatabaseSeeder extends Seeder
         foreach ($otherUsers as $user) {
             // Check if a direct conversation already exists between these two users
             $existingConversation = Conversation::query()
-                ->whereHas('users', fn ($q) => $q->where('users.id', $devUser->id))
-                ->whereHas('users', fn ($q) => $q->where('users.id', $user->id))
+                ->whereHas('users', fn($q) => $q->where('users.id', $devUser->id))
+                ->whereHas('users', fn($q) => $q->where('users.id', $user->id))
                 ->first();
 
-            if (!$existingConversation) {
+            if (! $existingConversation) {
                 $conversation = Conversation::create();
 
                 $conversation->users()->attach([$devUser->id, $user->id]);

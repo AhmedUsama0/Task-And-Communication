@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Livewire;
 
 use App\Models\Project;
-use Livewire\Component;
 use Illuminate\Contracts\View\View;
+use Livewire\Component;
 
 class EditProject extends Component
 {
@@ -25,9 +25,8 @@ class EditProject extends Component
      */
     public string $deadline = '';
 
-    
     /**
-     * @var array<string, mixed>
+     * @var array
      */
     public array $newSprint = [
         'name' => '',
@@ -48,20 +47,20 @@ class EditProject extends Component
     /**
      * Get validation rules for project details.
      *
-     * @return array<string, mixed>
+     * @return array
      */
     protected function rulesForProjectDetails(): array
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'deadline' => ['nullable', 'date'],
+            'deadline' => ['nullable', 'date']
         ];
     }
 
     /**
      * Get validation rules for new sprint.
      *
-     * @return array<string, mixed>
+     * @return array
      */
     protected function rulesForNewSprint(): array
     {
@@ -69,14 +68,14 @@ class EditProject extends Component
             'newSprint.name' => ['required', 'string', 'max:255'],
             'newSprint.start_date' => ['required', 'date'],
             'newSprint.end_date' => ['required', 'date', 'after_or_equal:newSprint.start_date'],
-            'newSprint.is_closed' => ['boolean'],
+            'newSprint.is_closed' => ['boolean']
         ];
     }
 
     /**
      * Get validation messages.
      *
-     * @return array<string, string>
+     * @return array
      */
     protected function messages(): array
     {
@@ -107,7 +106,7 @@ class EditProject extends Component
 
         $this->project->update([
             'title' => $validated['title'],
-            'deadline' => $validated['deadline'],
+            'deadline' => $validated['deadline']
         ]);
 
         $this->dispatch('refresh')->to(ProjectDetails::class);
@@ -129,7 +128,7 @@ class EditProject extends Component
             'name' => $validated['newSprint']['name'],
             'start_date' => $validated['newSprint']['start_date'],
             'end_date' => $validated['newSprint']['end_date'],
-            'is_closed' => $validated['newSprint']['is_closed'],
+            'is_closed' => $validated['newSprint']['is_closed']
         ]);
 
         $this->dispatch('refresh')->to(ProjectDetails::class);
@@ -138,7 +137,7 @@ class EditProject extends Component
 
     /**
      * Render the edit project component.
-     * 
+     *
      * @return View
      */
     public function render(): View

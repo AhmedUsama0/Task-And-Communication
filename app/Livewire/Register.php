@@ -7,8 +7,8 @@ namespace App\Livewire;
 use App\Models\User;
 use Exception;
 use Illuminate\Support\Facades\Log;
-use Livewire\Component;
 use Illuminate\View\View;
+use Livewire\Component;
 
 class Register extends Component
 {

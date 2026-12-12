@@ -11,8 +11,5 @@ class Status extends Model
 {
     use HasFactory;
 
-    /**
-     * @var array<int, string>
-     */
     protected $fillable = ['status'];
 }

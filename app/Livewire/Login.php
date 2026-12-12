@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
-use Illuminate\Contracts\View\View;
 
 class Login extends Component
 {
@@ -48,7 +48,7 @@ class Login extends Component
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, mixed>
+     * @return array
      */
     protected function rules(): array
     {
@@ -61,7 +61,7 @@ class Login extends Component
     /**
      * Get the custom validation messages.
      *
-     * @return array<string, string>
+     * @return array
      */
     protected function messages(): array
     {
@@ -74,7 +74,7 @@ class Login extends Component
 
     /**
      * Render the login component.
-     * 
+     *
      * @return View
      */
     public function render()

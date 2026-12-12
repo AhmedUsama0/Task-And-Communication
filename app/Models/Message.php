@@ -11,12 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Message extends Model
 {
-    /** @use HasFactory<\Database\Factories\MessageFactory> */
     use HasFactory;
 
-    /**
-     * @var array<int, string>
-     */
     protected $fillable = ['content', 'sender_id', 'conversation_id', 'type'];
 
     /**

@@ -46,7 +46,7 @@ class EditSprint extends Component
 
         $sprint = Sprint::find($this->sprintId);
 
-        if (!$sprint) {
+        if (! $sprint) {
             $this->dispatch('notify', type: 'error', message: __('The sprint no longer exists.'));
             $this->reset();
 
@@ -59,7 +59,7 @@ class EditSprint extends Component
             'name' => $this->name,
             'start_date' => $this->startDate,
             'end_date' => $this->endDate,
-            'is_closed' => $this->isClosed,
+            'is_closed' => $this->isClosed
         ]);
 
         $this->dispatch('close-modal', name: 'edit-sprint');
@@ -72,7 +72,7 @@ class EditSprint extends Component
     /**
      * Get validation rules for the sprint form.
      *
-     * @return array<string, mixed[]>
+     * @return array
      */
     protected function rules(): array
     {
@@ -87,7 +87,7 @@ class EditSprint extends Component
     /**
      * Get custom validation messages.
      *
-     * @return array<string, string>
+     * @return array
      */
     protected function messages(): array
     {
@@ -100,13 +100,13 @@ class EditSprint extends Component
             'endDate.required' => __('The end date is required.'),
             'endDate.date' => __('The end date must be a valid date.'),
             'endDate.after_or_equal' => __('The end date must be on or after the start date.'),
-            'isClosed.boolean' => __('The closed status must be true or false.'),
+            'isClosed.boolean' => __('The closed status must be true or false.')
         ];
     }
 
     /**
      * Render the edit sprint component.
-     * 
+     *
      * @return View
      */
     public function render(): View

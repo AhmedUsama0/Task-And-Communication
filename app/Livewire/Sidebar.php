@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Livewire;
 
 use Illuminate\Support\Facades\Auth;
-use Livewire\Component;
 use Illuminate\View\View;
+use Livewire\Component;
 
 class Sidebar extends Component
 {
     /**
-     * @var array<string, string>
+     * @var array
      */
     protected $listeners = [
-        'refresh' => '$refresh'
+        'refresh' => '$refresh',
     ];
 
     /**

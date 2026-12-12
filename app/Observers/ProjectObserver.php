@@ -20,19 +20,21 @@ class ProjectObserver
      * Reindex tasks when the project title changes because each task's searchable
      * document includes its project title. Scout reindexes the changed model, but
      * does not automatically reindex related models, so we use observer to handle that.
-     * 
+     *
+     * @param Project $project
+     *
      * @return void
      */
     public function updated(Project $project): void
     {
-        if (!$project->wasChanged('title')) {
+        if (! $project->wasChanged('title')) {
             return;
         }
 
         Task::query()
-            ->whereHas('project', fn ($query) => $query->whereKey($project->id))
+            ->whereHas('project', fn($query) => $query->whereKey($project->id))
             // Run one job per chunk(500 task)
-            ->chunkById(500, function ($tasks): void {
+            ->chunkById(500, function($tasks): void {
                 $tasks->searchable();
             });
     }

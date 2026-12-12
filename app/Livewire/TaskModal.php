@@ -52,7 +52,7 @@ class TaskModal extends Component
     public string $taskAssignedTo = '';
 
     /**
-     * @var array<int|string, string>
+     * @var array
      */
     public array $statuses = [];
 
@@ -67,7 +67,7 @@ class TaskModal extends Component
     public string $comment = '';
 
     /**
-     * @var array<int, array<string, mixed>>
+     * @var array
      */
     public array $comments = [];
 
@@ -97,7 +97,7 @@ class TaskModal extends Component
     public bool $isEditing = false;
 
     /**
-     * @var array<int, array<string, mixed>>
+     * @var array
      */
     public array $editTeamMembers = [];
 
@@ -128,7 +128,7 @@ class TaskModal extends Component
     {
         $task = Task::with('sprint.project')->find($taskId);
 
-        if (!$task) {
+        if (! $task) {
             $this->dispatch('notify', message: __('That task no longer exists in our records.'), type: 'error');
 
             return;
@@ -159,7 +159,7 @@ class TaskModal extends Component
     {
         $task = Task::with('sprint.project')->find($this->activeTaskId);
 
-        if (!$task) {
+        if (! $task) {
             $this->dispatch('notify', message: __('That task no longer exists in our records.'), type: 'error');
 
             return;
@@ -168,13 +168,13 @@ class TaskModal extends Component
         $this->authorize('view', $task->sprint->project);
 
         $this->validate([
-            'comment' => 'required|string',
+            'comment' => 'required|string'
         ]);
 
         $comment = Comment::create([
             'content' => trim($this->comment),
             'task_id' => $task->id,
-            'created_by' => Auth::id(),
+            'created_by' => Auth::id()
         ])->load(['comment_by:id,first_name,last_name,image']);
 
         array_unshift($this->comments, $comment->toArray());
@@ -194,7 +194,7 @@ class TaskModal extends Component
     {
         $task = Task::with('sprint.project')->find($this->activeTaskId);
 
-        if (!$task) {
+        if (! $task) {
             $this->dispatch('notify', message: __('That task no longer exists in our records.'), type: 'error');
 
             return;
@@ -204,7 +204,7 @@ class TaskModal extends Component
 
         $status = $task->sprint->project->statuses()->whereKey($statusId)->first();
 
-        if (!$status) {
+        if (! $status) {
             $this->dispatch('notify', message: __('The selected status is invalid.'), type: 'error');
 
             return;
@@ -226,8 +226,9 @@ class TaskModal extends Component
     {
         $task = Task::with('sprint.project')->find($this->activeTaskId);
 
-        if (!$task) {
+        if (! $task) {
             $this->dispatch('notify', message: __('That task no longer exists in our records.'), type: 'error');
+
             return;
         }
 
@@ -245,7 +246,7 @@ class TaskModal extends Component
     {
         $task = Task::with('sprint.project')->find($this->activeTaskId);
 
-        if (!$task) {
+        if (! $task) {
             return;
         }
 
@@ -255,14 +256,14 @@ class TaskModal extends Component
             'editTitle' => ['required', 'string', 'max:255'],
             'editDescription' => ['required', 'string'],
             'editPriority' => ['required', 'string', 'in:low,medium,high,critical'],
-            'editAssignedTo' => ['nullable', 'integer', 'exists:users,id'],
+            'editAssignedTo' => ['nullable', 'integer', 'exists:users,id']
         ]);
 
         $task->update([
             'title' => $validated['editTitle'],
             'description' => $validated['editDescription'],
             'priority' => $validated['editPriority'],
-            'assigned_to' => $validated['editAssignedTo'],
+            'assigned_to' => $validated['editAssignedTo']
         ]);
 
         $this->dispatch('notify', message: __('Task updated successfully!'), type: 'success');
@@ -279,7 +280,7 @@ class TaskModal extends Component
     {
         $task = Task::with('sprint.project')->find($this->activeTaskId);
 
-        if (!$task) {
+        if (! $task) {
             return;
         }
 
@@ -323,7 +324,7 @@ class TaskModal extends Component
             'editTitle.max' => __('The task title may not be greater than 255 characters.'),
             'editDescription.required' => __('The task description is required.'),
             'editPriority.required' => __('The task priority is required.'),
-            'editAssignedTo.exists' => __('The selected user is invalid.'),
+            'editAssignedTo.exists' => __('The selected user is invalid.')
         ];
     }
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
+use Illuminate\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
-use Illuminate\View\View;
 
 class Renderer extends Component
 {
@@ -36,7 +36,7 @@ class Renderer extends Component
     #[On('switch-component')]
     public function switchComponent(string $component, array $data = []): void
     {
-        if (!in_array($component, self::ALLOWED_COMPONENTS, true)) {
+        if (! in_array($component, self::ALLOWED_COMPONENTS, true)) {
             $this->dispatch('notify', type: 'error', message: __('The requested page is unavailable.'));
 
             return;

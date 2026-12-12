@@ -14,9 +14,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
-use Illuminate\View\View;
 use Livewire\Component;
 
 class Conversation extends Component
@@ -27,12 +27,12 @@ class Conversation extends Component
     public string $message = '';
 
     /**
-     * @var array<array{name: string, size: int, type: string, lastModified: int}>
+     * @var array
      */
     public array $attachments = [];
 
     /**
-     * @var array<int, array{path: string, url: string}>
+     * @var array
      */
     public array $presignedUrls = [];
 
@@ -70,7 +70,7 @@ class Conversation extends Component
     /**
      * Retrieve the latest messages for the current conversation.
      *
-     * @return array<int, array<string, mixed>>
+     * @return array
      */
     #[Computed]
     public function messages(): array
@@ -117,7 +117,7 @@ class Conversation extends Component
             'attachments.*.type' => ['required', 'string', Rule::in($allowedMimeTypes)],
         ]);
 
-        DB::transaction(function () use ($conversation) {
+        DB::transaction(function() use ($conversation) {
             $message = Message::create([
                 'content' => trim($this->message),
                 'sender_id' => Auth::id(),
@@ -130,9 +130,9 @@ class Conversation extends Component
 
             MessageSent::dispatch($this->conversationId, $message);
 
-            $recipient = $conversation->users->first(fn ($user) => $user->id !== Auth::id());
+            $recipient = $conversation->users->first(fn($user) => $user->id !== Auth::id());
 
-            if (!$recipient) {
+            if (! $recipient) {
                 return;
             }
 
@@ -185,14 +185,14 @@ class Conversation extends Component
                 Auth::id(),
                 $this->conversationId,
                 time(),
-                $attachment['name'],
+                $attachment['name']
             );
 
             $path = 'chat-attachments/' . $fileName;
 
             $this->presignedUrls[$index] = [
                 'path' => $path,
-                'url' => str_replace('host.docker.internal', 'localhost', Storage::disk('s3')->temporaryUploadUrl($path, now()->addMinutes(10))['url']),
+                'url' => str_replace('host.docker.internal', 'localhost', Storage::disk('s3')->temporaryUploadUrl($path, now()->addMinutes(10))['url'])
             ];
         }
 
@@ -209,7 +209,7 @@ class Conversation extends Component
     private function handleAttachments(int $messageId): void
     {
         foreach ($this->attachments as $index => $attachment) {
-            if (!isset($this->presignedUrls[$index])) {
+            if (! isset($this->presignedUrls[$index])) {
                 continue;
             }
 

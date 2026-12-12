@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
 
     /*
@@ -58,7 +60,7 @@ return [
     | This configuration option determines if your data will only be synced
     | with your search indexes after every open database transaction has
     | been committed, thus preventing any discarded data from syncing.
-    | 
+    |
     | When enabled, automatic Scout syncs triggered by Eloquent model events(create,update,delete..etc)
     | defer queuing index jobs until the transaction containing the change
     | commits (the outermost transaction when nested). A rollback discards the

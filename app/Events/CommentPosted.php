@@ -17,33 +17,34 @@ class CommentPosted implements ShouldBroadcast
     use InteractsWithSockets;
     use SerializesModels;
 
-    public $broadcastQueue = 'comments';
+    /**
+     * @var string
+     */
+    public string $broadcastQueue = 'comments';
 
     /**
      * CommentPosted constructor.
+     *
+     * @param Comment $comment
      */
     public function __construct(public Comment $comment) {}
 
     /**
      * Broadcast the dispatched event to the private channel for the task.
+     *
+     * @return array
      */
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('task-'.$this->comment->task_id),
+            new PrivateChannel('task-' . $this->comment->task_id),
         ];
     }
 
     /**
-     * Use a stable event name for the Echo listener.
-     */
-    public function broadcastAs(): string
-    {
-        return 'comment.posted';
-    }
-
-    /**
      * Send only the comment data required by the task modal.
+     *
+     * @return array
      */
     public function broadcastWith(): array
     {
@@ -54,7 +55,6 @@ class CommentPosted implements ShouldBroadcast
                 'id' => $this->comment->id,
                 'task_id' => $this->comment->task_id,
                 'content' => $this->comment->content,
-                'created_by' => $this->comment->created_by,
                 'comment_by' => [
                     'id' => $commenter->id,
                     'first_name' => $commenter->first_name,

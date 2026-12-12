@@ -12,9 +12,6 @@ class Comment extends Model
 {
     use HasFactory;
 
-    /**
-     * @var array<int, string>
-     */
     protected $fillable = ['task_id', 'content', 'created_by'];
 
     /**

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Illuminate\Contracts\View\View;
 
 class Navbar extends Component
 {
@@ -59,7 +59,7 @@ class Navbar extends Component
             'photo' => 'image|max:1024',
         ]);
 
-        $path = $this->photo->storeAs(path: 'profile-pictures', name: 'user-'.Auth::id().$this->photo->extension(), options: 's3');
+        $path = $this->photo->storeAs(path: 'profile-pictures', name: 'user-' . Auth::id() . $this->photo->extension(), options: 's3');
 
         if (! $path) {
             $this->addError('photo', __('Something wrong when changing the profie picture. Please try again later.'));
@@ -80,7 +80,7 @@ class Navbar extends Component
 
     /**
      * Render the navbar component.
-     * 
+     *
      * @return View
      */
     public function render()

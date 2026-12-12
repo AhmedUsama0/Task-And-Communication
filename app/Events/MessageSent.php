@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Events;
 
 use App\Models\Message;
-use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
@@ -15,10 +17,16 @@ class MessageSent implements ShouldBroadcast
     use InteractsWithSockets;
     use SerializesModels;
 
-    public $broadcastQueue = 'chats';
+    /**
+     * @var string
+     */
+    public string $broadcastQueue = 'chats';
 
     /**
-     * Create a new event instance.
+     * MessageSent constructor.
+     *
+     * @param int     $conversationId
+     * @param Message $message
      */
     public function __construct(public int $conversationId, public Message $message)
     {
@@ -29,12 +37,12 @@ class MessageSent implements ShouldBroadcast
     /**
      * Get the channels the event should broadcast on.
      *
-     * @return array<int, \Illuminate\Broadcasting\Channel>
+     * @return array
      */
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('conversation-'.$this->conversationId),
+            new PrivateChannel('conversation-' . $this->conversationId),
         ];
     }
 
@@ -44,6 +52,7 @@ class MessageSent implements ShouldBroadcast
     public function broadcastWith(): array
     {
         $this->message->loadMissing('attachments');
+
         return [
             'message' => [
                 'id' => $this->message->id,

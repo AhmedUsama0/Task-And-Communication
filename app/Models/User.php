@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -22,10 +21,29 @@ class User extends Authenticatable
     use Notifiable;
     use Searchable;
 
+    protected $fillable = [
+        'username',
+        'first_name',
+        'last_name',
+        'email',
+        'password',
+        'image'
+    ];
+
+    protected $casts = [
+        'password' => 'hashed',
+        'email_verified_at' => 'datetime',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
     /**
      * Get the fields included in the user's search document.
      *
-     * @return array<string, int|string>
+     * @return array
      */
     public function toSearchableArray(): array
     {
@@ -46,46 +64,24 @@ class User extends Authenticatable
     }
 
     /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
-    protected $fillable = [
-        'username',
-        'first_name',
-        'last_name',
-        'email',
-        'password',
-        'image',
-    ];
-
-    // /**
-    //  * mutator for the password attribute
-    //  * @param string $password
-    //  * @return void
-    //  */
-    // public function setPasswordAttribute(string $password): void
-    // {
-    //     $this->attributes['password'] = bcrypt($password);
-    // }
-
-    /**
      * Get the user's full name.
      *
      * @return string
      */
     public function getFullName(): string
     {
-        return $this->first_name.' '.$this->last_name;
+        return $this->first_name . ' ' . $this->last_name;
     }
 
     /**
      * Get the user profile picture.
+     *
+     * @return string
      */
     public function getImageAttribute(): string
     {
         $imagePath = $this->getRawOriginal('image') ?? null;
-        $fallbackImage = 'https://ui-avatars.com/api/?name='.urlencode($this->getFullName()).'&color=7F9CF5&background=EBF4FF';
+        $fallbackImage = 'https://ui-avatars.com/api/?name=' . urlencode($this->getFullName()) . '&color=7F9CF5&background=EBF4FF';
 
         if (! $imagePath) {
             return $fallbackImage;
@@ -96,7 +92,7 @@ class User extends Authenticatable
         // And the browser sends a request with the link, so if during this time the URL expires then we will end
         // serving an expired URL to the user, so this gap acts as a safety by removing the current URL from the cache and generate a new one
         // before the current URL expired, and at this point we will have two URLs, the new one and the old one which will take 20 seconds to expire.
-        $cacheKey = $imagePath.'-'.$this->id;
+        $cacheKey = $imagePath . '-' . $this->id;
 
         try {
             $cacheImageUrl = Cache::get($cacheKey);
@@ -128,40 +124,9 @@ class User extends Authenticatable
     }
 
     /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
-    protected $casts = [
-        'password' => 'hashed',
-        'email_verified_at' => 'datetime',
-    ];
-
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
-
-    // /**
-    //  * Get the attributes that should be cast.
-    //  *
-    //  * @return array<string, string>
-    //  */
-    // protected function casts(): array
-    // {
-    //     return [
-    //         'email_verified_at' => 'datetime',
-    //         'password' => 'hashed',
-    //     ];
-    // }
-
-    /**
      * Get tasks assigned to this user.
+     *
+     * @return HasMany
      */
     public function assignedTasks(): HasMany
     {

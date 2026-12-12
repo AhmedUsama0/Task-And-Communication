@@ -19,7 +19,7 @@
     class="w-80 rounded-lg flex flex-col-reverse bg-surface"
     :class="collapsed ? '' : 'border border-line shadow-lg'"
 >
-    <div class="header p-3 bg-primary text-white flex items-center justify-between order-last">
+    <div class="header p-3 bg-primary text-content flex items-center justify-between order-last">
         <div class="flex flex-col flex-1 truncate cursor-pointer" @click="collapsed = !collapsed">
             <p class="font-medium">{{$receiver}}</p>
         </div>
@@ -60,7 +60,7 @@
                        </p>
                        <div class="flex flex-col gap-2">
                             @if($message['content'])
-                               <p class="p-3 rounded-lg {{ $isAuthUserMessage ? 'bg-primary-lighter text-content' : 'bg-surface text-content border border-line' }} shadow-sm">
+                               <p class="p-3 rounded-lg {{ $isAuthUserMessage ? 'bg-primary-lighter dark:bg-primary text-content dark:text-white' : 'bg-surface dark:bg-surface-raised text-content dark:text-content border border-line dark:border-line' }} shadow-sm">
                                    {{ $message['content'] }}
                                 </p>
                            @endif
@@ -156,6 +156,7 @@
                 async sendMessageAndScroll() {
                     try {
                         const failedIndices = [];
+
                         if (this.selectedFiles.length) {
                             this.uploading = true;
                             this.progress = 0;
@@ -212,8 +213,7 @@
 
                         await $wire.stoppedTyping();
                         await $wire.sendMessage();
-                        
-                        this.selectedFiles = [];
+
                         const container = document.getElementById('messages-{{ $conversationId }}');
 
                         if (container) {

@@ -18,21 +18,21 @@ use Vinkla\Hashids\Facades\Hashids;
 class ChatManager extends Component
 {
     /**
-     * @var array<string, string>
+     * @var array
      */
     public array $openedConversations = [];
 
     /**
      * Open an existing direct conversation or create a new one for a member.
      *
-     * @param array<string, mixed> $member
+     * @param array
      *
      * @return void
      */
     #[On('new-chat')]
     public function addConversation(array $member): void
     {
-        $decodedMemberId = Hashids::decode((string) $member['member_id']);
+        $decodedMemberId = Hashids::decode((string)$member['member_id']);
 
         if (empty($decodedMemberId)) {
             Log::error(sprintf('Failed to decode the member_id in %s.', __CLASS__), [
@@ -64,7 +64,7 @@ class ChatManager extends Component
         $member_id = $member['member_id'];
 
         try {
-            $conversation_id = Auth::user()->conversations()->whereHas('users', function ($query) use ($member_id) {
+            $conversation_id = Auth::user()->conversations()->whereHas('users', function($query) use ($member_id) {
                 return $query->where('users.id', $member_id);
             })->first()?->id;
 
@@ -74,10 +74,11 @@ class ChatManager extends Component
                 return;
             }
 
-            if (!$conversation_id) {
-                $conversation_id = DB::transaction(function () use ($member_id) {
+            if (! $conversation_id) {
+                $conversation_id = DB::transaction(function() use ($member_id) {
                     $conversation = Conversation::create();
                     $conversation->users()->attach([$member_id, Auth::id()]);
+
                     return $conversation->id;
                 });
             }
@@ -107,11 +108,11 @@ class ChatManager extends Component
 
         $isParticipant = Conversation::query()
             ->whereKey($conversationId)
-            ->whereHas('users', fn ($query) => $query->where('users.id', Auth::id()))
-            ->whereHas('users', fn ($query) => $query->where('users.id', $senderId))
+            ->whereHas('users', fn($query) => $query->where('users.id', Auth::id()))
+            ->whereHas('users', fn($query) => $query->where('users.id', $senderId))
             ->exists();
 
-        if (!$isParticipant) {
+        if (! $isParticipant) {
             return;
         }
 

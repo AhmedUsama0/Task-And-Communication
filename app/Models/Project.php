@@ -4,31 +4,28 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Collection as BaseCollection;
+use Illuminate\Support\Facades\DB;
 use Laravel\Scout\Searchable;
-use Illuminate\Database\Eloquent\Builder;
 
 class Project extends Model
 {
     use HasFactory;
     use Searchable;
 
-    /**
-     * @var array<int, string>
-     */
     protected $fillable = ['title', 'deadline', 'created_by'];
 
     /**
      * Get the fields included in the project's search document.
      *
-     * @return array<string, int|string>
+     * @return array
      */
     public function toSearchableArray(): array
     {
@@ -45,7 +42,7 @@ class Project extends Model
      * It runs before the collection is fetched.
      *
      * @param Builder $query
-     * 
+     *
      * @return Builder
      */
     public function makeAllSearchableUsing(Builder $query): Builder
@@ -59,9 +56,9 @@ class Project extends Model
      * It fetches the team relationship for each task in the collection in one single query after the tasks collection
      * is fetched.
      *
-     * @param BaseCollection<int, Project> $models
-     * 
-     * @return BaseCollection<int, Project>
+     * @param BaseCollection $models
+     *
+     * @return BaseCollection
      */
     public function makeSearchableUsing(BaseCollection $models): BaseCollection
     {
@@ -111,22 +108,24 @@ class Project extends Model
     {
         return $this->belongsToMany(Status::class);
     }
-    
+
     /**
      * Determine whether the given user created the project.
      *
      * @param int $userId
+     *
      * @return bool
      */
     public function isOwner(int $userId): bool
     {
         return $this->created_by === $userId;
     }
-    
+
     /**
      * Determine whether the given user belongs to the project team.
      *
      * @param int $userId
+     *
      * @return bool
      */
     public function isMember(int $userId): bool
@@ -138,6 +137,7 @@ class Project extends Model
      * Determine whether the given user can administer the project.
      *
      * @param int $userId
+     *
      * @return bool
      */
     public function isAdmin(int $userId): bool
@@ -152,37 +152,40 @@ class Project extends Model
 
         return $member && $member->pivot->role === 'admin';
     }
-    
+
     /**
      * Determine whether the given user can access the project.
      *
      * @param int $userId
+     *
      * @return bool
      */
     public function isAccessibleBy(int $userId): bool
     {
         return $this->isOwner($userId) || $this->isMember($userId);
     }
-    
+
     /**
      * Add a user to the project team if they are not already a member.
      *
-     * @param int $userId
+     * @param int    $userId
      * @param string $role
+     *
      * @return void
      */
     public function addMember(int $userId, string $role = 'member'): void
     {
-        if (!$this->team()->where('users.id', $userId)->exists()) {
+        if (! $this->team()->where('users.id', $userId)->exists()) {
             $this->team()->attach($userId, ['role' => $role]);
             $this->syncSearchIndexAfterCommit();
         }
     }
-    
+
     /**
      * Remove a user from the project team and schedule a search-index sync.
      *
      * @param int $userId
+     *
      * @return void
      */
     public function removeMember(int $userId): void
@@ -198,7 +201,7 @@ class Project extends Model
      */
     public function syncSearchIndexAfterCommit(): void
     {
-        DB::afterCommit(function (): void {
+        DB::afterCommit(function(): void {
             $this->searchable();
         });
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -11,7 +13,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('conversation_participants', function (Blueprint $table): void {
+        Schema::create('conversation_participants', function(Blueprint $table): void {
             $table->unsignedInteger('conversation_id');
             // The conversation_id gets its index from the composite index following the left-prefix rule
             $table->unsignedInteger('user_id')->index();

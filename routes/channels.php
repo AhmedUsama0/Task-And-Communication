@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Models\Task;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\DB;
@@ -8,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 //     return (int) $user->id === (int) $id;
 // });
 
-Broadcast::channel('task-{taskId}', function ($user, $taskId) {
+Broadcast::channel('task-{taskId}', function($user, $taskId) {
     $task = Task::with(['sprint:id,project_id'])->find($taskId);
 
     if (! $task) {
@@ -26,10 +28,10 @@ Broadcast::channel('task-{taskId}', function ($user, $taskId) {
 
 // This checks if the user allowed to listen to the channel or not.
 // Laravel echo sends a request to the private channel which trigger this logic inside.
-Broadcast::channel('conversation-{conversationId}', function ($user, $conversationId) {
+Broadcast::channel('conversation-{conversationId}', function($user, $conversationId) {
     return $user->conversations()->where('conversations.id', $conversationId)->exists();
 });
 
-Broadcast::channel('user-{userId}', function ($user, $userId) {
-    return (int) $user->id === (int) $userId;
+Broadcast::channel('user-{userId}', function($user, $userId) {
+    return (int)$user->id === (int)$userId;
 });

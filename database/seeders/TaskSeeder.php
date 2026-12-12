@@ -32,7 +32,7 @@ class TaskSeeder extends Seeder
 
         foreach (Project::query()->with(['owner', 'sprints'])->get() as $project) {
             // Ensure developer user is a team member of this project (so they can see assigned tasks)
-            if (!$project->team()->where('users.id', $devUser->id)->exists()) {
+            if (! $project->team()->where('users.id', $devUser->id)->exists()) {
                 $project->team()->attach($devUser->id, ['role' => 'admin', 'joined_at' => now()]);
             }
 

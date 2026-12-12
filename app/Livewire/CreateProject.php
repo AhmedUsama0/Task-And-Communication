@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\Project;
 use App\Models\Sprint;
 use App\Models\Status;
@@ -13,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Livewire\Component;
 
 class CreateProject extends Component
 {
@@ -22,18 +22,17 @@ class CreateProject extends Component
     public int $step = 1;
 
     /**
-     * @var string $title
+     * @var string
      */
     public string $title = '';
 
     /**
-     * @var string $deadline
+     * @var string
      */
     public string $deadline = '';
 
-    
     /**
-     * @var array<int, int>
+     * @var array
      */
     public array $selectedMembersIds = [];
 
@@ -43,7 +42,7 @@ class CreateProject extends Component
     public string $search = '';
 
     /**
-     * @var array<int, array{name: string, start_date: string, end_date: string}>
+     * @var array
      */
     public array $sprints = [];
 
@@ -58,7 +57,7 @@ class CreateProject extends Component
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, mixed>
+     * @return array
      */
     protected function rules(): array
     {
@@ -77,7 +76,7 @@ class CreateProject extends Component
     /**
      * Get the custom validation messages.
      *
-     * @return array<string, string>
+     * @return array
      */
     protected function messages(): array
     {
@@ -89,7 +88,7 @@ class CreateProject extends Component
             'sprints.*.name.required' => __('The sprint name is required.'),
             'sprints.*.start_date.required' => __('The sprint start date is required.'),
             'sprints.*.end_date.required' => __('The sprint end date is required.'),
-            'sprints.*.end_date.after_or_equal' => __('The end date must be after or equal to the start date.')
+            'sprints.*.end_date.after_or_equal' => __('The end date must be after or equal to the start date.'),
         ];
     }
 
@@ -100,17 +99,17 @@ class CreateProject extends Component
      */
     public function addSprint(): void
     {
-        $this->sprints[] =  [
+        $this->sprints[] = [
             'id' => uniqid(),
             'name' => '',
             'start_date' => '',
-            'end_date' => ''
+            'end_date' => '',
         ];
     }
 
     /**
      * Validate the current form and move to the next step.
-     * 
+     *
      * @return void
      */
     public function nextStep(): void
@@ -123,13 +122,13 @@ class CreateProject extends Component
         ]);
 
         if ($this->step === 1) {
-           $this->step = 2;
+            $this->step = 2;
         }
     }
 
     /**
      * Handle moving back to the previous step.
-     * 
+     *
      * @return void
      */
     public function previousStep(): void
@@ -141,7 +140,7 @@ class CreateProject extends Component
 
     /**
      * Create a new project.
-     * 
+     *
      * @return void
      */
     public function saveProject(): void
@@ -150,7 +149,7 @@ class CreateProject extends Component
 
         $pivotData = [Auth::id() => ['role' => 'admin']];
 
-        foreach($validated['selectedMembersIds'] as $memberId) {
+        foreach ($validated['selectedMembersIds'] as $memberId) {
             $pivotData[$memberId] = ['role' => 'member'];
         }
 
@@ -168,7 +167,7 @@ class CreateProject extends Component
             $allStatuses = Status::all('id');
             $sort_order = 0;
 
-            foreach($allStatuses as $status) {
+            foreach ($allStatuses as $status) {
                 $statusesPivot[$status->id] = ['sort_order' => $sort_order + 1];
             }
 
@@ -187,16 +186,16 @@ class CreateProject extends Component
 
     /**
      * Render the create project component.
-     * 
+     *
      * @return View
      */
     public function render(): View
     {
         return view('livewire.components.create-project', [
-            'users' => !empty($this->search)
+            'users' => ! empty($this->search)
                 ? User::search($this->search)
-                ->query(fn($query) => $query->select('id', 'first_name', 'last_name', 'image')->whereNotIn('id', [Auth::id()]))
-                ->get()
+                    ->query(fn($query) => $query->select('id', 'first_name', 'last_name', 'image')->whereNotIn('id', [Auth::id()]))
+                    ->get()
                 : collect()
         ]);
     }

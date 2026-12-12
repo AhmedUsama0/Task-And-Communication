@@ -108,6 +108,11 @@ services:
             - "./localstack:/var/lib/localstack"
             # Allow localstack to communiacte with the docker daemon in my local machine by mapping the unix socket in the container to my local machine
             - "/var/run/docker.sock:/var/run/docker.sock"
+        post_start:
+            - command:
+                  - /bin/sh
+                  - -c
+                  - until awslocal s3 mb s3://my-local-bucket 2>/dev/null; do sleep 1; done
     cloudflared:
         image: cloudflare/cloudflared:latest
         container_name: cloudflared_tunnel

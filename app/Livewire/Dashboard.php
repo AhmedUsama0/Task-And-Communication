@@ -60,12 +60,12 @@ class Dashboard extends Component
             ->orderBy('deadline')
             ->limit(5)
             ->get(['id', 'title', 'deadline'])
-            ->map(static fn (Project $project): array => [
-                'id' => 'project-'.$project->id,
+            ->map(static fn(Project $project): array => [
+                'id' => 'project-' . $project->id,
                 'project_id' => $project->id,
                 'title' => $project->title,
                 'description' => __('Project deadline'),
-                'date' => (string) $project->deadline,
+                'date' => (string)$project->deadline
             ]);
 
         $sprintDeadlines = Sprint::query()
@@ -76,12 +76,12 @@ class Dashboard extends Component
             ->orderBy('end_date')
             ->limit(5)
             ->get(['id', 'name', 'project_id', 'end_date'])
-            ->map(static fn (Sprint $sprint): array => [
-                'id' => 'sprint-'.$sprint->id,
+            ->map(static fn(Sprint $sprint): array => [
+                'id' => 'sprint-' . $sprint->id,
                 'project_id' => $sprint->project_id,
                 'title' => $sprint->name,
-                'description' => __('Sprint ends').' · '.$sprint->project->title,
-                'date' => (string) $sprint->end_date,
+                'description' => __('Sprint ends') . ' · ' . $sprint->project->title,
+                'date' => (string)$sprint->end_date,
             ]);
 
         return $projectDeadlines

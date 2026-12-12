@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Models;
@@ -6,20 +7,14 @@ namespace App\Models;
 use App\Enums\AttachmentType;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Cache;
 
 class Attachment extends Model
 {
-    /**
-     * @var array<int, string>
-     */
     protected $fillable = ['message_id', 'path', 'original_name', 'mime_type', 'size', 'type'];
 
-    /**
-     * @var array<string, string>
-     */
     protected $casts = [
         'type' => AttachmentType::class,
     ];
@@ -51,7 +46,7 @@ class Attachment extends Model
      */
     public function getFormattedSizeAttribute(): string
     {
-        if (!$this->size) {
+        if (! $this->size) {
             return '0 B';
         }
 
@@ -76,7 +71,7 @@ class Attachment extends Model
         if (! $path) {
             return '';
         }
-        
+
         $cacheKey = 'attachment-url-' . $this->id;
 
         try {
@@ -91,14 +86,14 @@ class Attachment extends Model
         try {
             $url = Storage::disk('s3')->temporaryUrl($path, now()->addMinutes(30));
             $url = str_replace('host.docker.internal', 'localhost', $url);
-            
+
             try {
                 // Cache for 28 minutes to allow a 2 minute buffer before expiration
                 Cache::put($cacheKey, $url, now()->addMinutes(28));
             } catch (Exception $e) {
                 Log::warning(sprintf('Failed to cache attachment url in %s: %s', __CLASS__, $e->getMessage()));
             }
-            
+
             return $url;
         } catch (Exception $e) {
             Log::error(sprintf('failed to generate URL for an attachment in %s: %s', __CLASS__, $e->getMessage()));

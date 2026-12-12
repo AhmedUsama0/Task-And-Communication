@@ -2,7 +2,7 @@
     <div x-data="{
             subscribeToTask(taskId) {
                 window.Echo.private(`task-${taskId}`)
-                    .listen('.comment.posted', ({ comment }) => {
+                    .listen('CommentPosted', ({ comment }) => {
                         if (Number($wire.activeTaskId) !== Number(taskId)
                             || Number(comment.task_id) !== Number(taskId)) {
                             return;

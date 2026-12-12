@@ -1,24 +1,27 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\View\Components;
 
-use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
 class App extends Component
 {
     /**
-     * Create a new component instance.
+     * App constructor.
      *
-     * @param  string  $title
+     * @param string $title
      */
     public function __construct(public string $title) {}
 
     /**
-     * Get the view / contents that represent the component.
+     * Get the view that represent the component.
+     *
+     * @return View
      */
-    public function render(): View|Closure|string
+    public function render(): View
     {
         return view('layouts.app');
     }
