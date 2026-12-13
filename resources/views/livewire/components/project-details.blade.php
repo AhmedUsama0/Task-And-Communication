@@ -4,30 +4,32 @@
 
         <div class="flex shrink-0 items-center gap-1">
             {{-- Actions Menu --}}
-            <div @click.away="showActionsMenu = false" class="relative">
-                <button type="button"
-                        @click="showActionsMenu = !showActionsMenu"
-                        :aria-expanded="showActionsMenu"
-                        aria-label="{{ __('Project actions') }}"
-                        class="rounded p-2 text-content-muted hover:bg-surface-raised hover:text-content focus:outline-none focus:ring-2 focus:ring-primary">
-                    <x-heroicon-o-ellipsis-horizontal class="w-5 h-5" />
-                </button>
-
-                <div x-show="showActionsMenu"
-                     x-transition:enter="transition ease-out duration-100"
-                     x-transition:enter-start="opacity-0 transform scale-95"
-                     x-transition:enter-end="opacity-100 transform scale-100"
-                     x-transition:leave="transition ease-in duration-75"
-                     x-transition:leave-start="opacity-100 transform scale-100"
-                     x-transition:leave-end="opacity-0 transform scale-95"
-                     class="absolute right-0 top-full z-50 mt-2 w-56 rounded-lg border border-line bg-surface shadow-lg">
+            @if($this->canEdit)
+                <div @click.away="showActionsMenu = false" class="relative">
                     <button type="button"
-                            class="w-full cursor-pointer px-4 py-2 text-left text-sm text-content-muted hover:bg-line hover:text-content"
-                            @click="$dispatch('open-modal', {name: 'edit-project'}); showActionsMenu = false">
-                        {{ __('Edit Project') }}
+                            @click="showActionsMenu = !showActionsMenu"
+                            :aria-expanded="showActionsMenu"
+                            aria-label="{{ __('Project actions') }}"
+                            class="rounded p-2 text-content-muted hover:bg-surface-raised hover:text-content focus:outline-none focus:ring-2 focus:ring-primary">
+                        <x-heroicon-o-ellipsis-horizontal class="w-5 h-5" />
                     </button>
+
+                    <div x-show="showActionsMenu"
+                        x-transition:enter="transition ease-out duration-100"
+                        x-transition:enter-start="opacity-0 transform scale-95"
+                        x-transition:enter-end="opacity-100 transform scale-100"
+                        x-transition:leave="transition ease-in duration-75"
+                        x-transition:leave-start="opacity-100 transform scale-100"
+                        x-transition:leave-end="opacity-0 transform scale-95"
+                        class="absolute right-0 top-full z-50 mt-2 w-56 rounded-lg border border-line bg-surface shadow-lg">
+                        <button type="button"
+                                class="w-full cursor-pointer px-4 py-2 text-left text-sm text-content-muted hover:bg-line hover:text-content"
+                                @click="$dispatch('open-modal', {name: 'edit-project'}); showActionsMenu = false">
+                            {{ __('Edit Project') }}
+                        </button>
+                    </div>
                 </div>
-            </div>
+            @endif
 
             <button type="button"
                     @click="showProjectDetails = !showProjectDetails"

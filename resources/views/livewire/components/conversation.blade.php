@@ -60,7 +60,7 @@
                        </p>
                        <div class="flex flex-col gap-2">
                             @if($message['content'])
-                               <p class="p-3 rounded-lg {{ $isAuthUserMessage ? 'bg-primary-lighter dark:bg-primary text-content dark:text-white' : 'bg-surface dark:bg-surface-raised text-content dark:text-content border border-line dark:border-line' }} shadow-sm">
+                               <p class="p-3 rounded-lg whitespace-pre-line {{ $isAuthUserMessage ? 'bg-primary-lighter dark:bg-primary text-content dark:text-white' : 'bg-surface dark:bg-surface-raised text-content dark:text-content border border-line dark:border-line' }} shadow-sm">
                                    {{ $message['content'] }}
                                 </p>
                            @endif

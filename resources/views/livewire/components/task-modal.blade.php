@@ -169,7 +169,7 @@
             </div>
             @endif
 
-            <section class="max-h-comments space-y-3 overflow-y-auto border-t border-line pt-5 sm:col-span-12 sm:max-h-96">
+            <section class="max-h-comments space-y-3 overflow-y-auto border-line pt-5 sm:col-span-12 sm:max-h-96">
                 <h3 class="font-semibold text-content">{{ __('Comments') }}</h3>
                 <template x-if="$wire.comments.length === 0">
                     <div class="rounded-lg bg-surface-raised py-4 text-center text-sm text-content-muted">{{ __('No comments yet.') }}</div>
@@ -191,7 +191,7 @@
             <div class="min-w-0 sm:col-span-12">
                 <label for="taskComment" class="form-label">{{ __('Add a comment') }}</label>
                 <textarea wire:model="comment"
-                    wire:keydown.enter.prevent="handleNewComment"
+                    @keydown.enter="if (!$event.shiftKey) { $event.preventDefault(); $wire.handleNewComment(); }"
                     class="form-textarea w-full"
                     name="comment"
                     id="taskComment"
