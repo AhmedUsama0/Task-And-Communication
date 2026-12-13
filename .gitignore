@@ -26,5 +26,6 @@ yarn-error.log
 /.zed
 /.claude
 /.mcp.json
+/.mcp
 # PHP CS Fixer
 .php-cs-fixer.cache
